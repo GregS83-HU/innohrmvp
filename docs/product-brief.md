@@ -24,7 +24,7 @@ HRInno
 
 ## Last Updated
 
-2026-11-21
+2026-12-07
 
 ## Status
 - Idea
@@ -125,7 +125,7 @@ List ONLY completed features, based on what exists in the code.
 - The whole app uses one restrained, consistent visual style (applied app-wide on 2026-11-21): a single indigo accent for primary actions, links and selection; neutral slate grays for page backgrounds, cards and text; and green, amber and red only to signal success, warning and error. There are no gradients, no oversized drop shadows and no grow-on-hover effects. Cards are flat white panels with thin borders, and every screen shares the same primary button.
 - Color that carries meaning is preserved: the absence calendar's leave-type, approved, pending and public-holiday colors, and the green/yellow/red CV score and status indicators.
 - Typography is Sora for headings and Inter for text. The public Job Assistant keeps its own green identity, and the homepage and pricing page were already in this style.
-- The interface uses no emoji. Traffic-light statuses (performance goals, weekly pulse check-ins, red flags) are shown as small green, amber, red or gray dots, and other pictograms are simple single-color icons. The wellbeing chatbot's built-in tips and messages are plain text. Transactional emails (interview invitations, the team's onboarding notification) still use a few emoji labels such as calendar and clock symbols.
+- The interface uses no emoji. Traffic-light statuses (performance goals, weekly pulse check-ins, red flags) are shown as small green, amber, red or gray dots, and other pictograms are simple single-color icons. The wellbeing chatbot's built-in tips and messages are plain text. Transactional emails (interview invitations and cancellations, the team's onboarding notifications) are emoji-free as well.
 
 ## Marketing / Public Site
 

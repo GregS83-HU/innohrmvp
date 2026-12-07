@@ -72,8 +72,8 @@ export async function sendInterviewCancellation(params: SendInterviewCancellatio
       'emailService.cancellation.title': 'Interview Cancelled',
       'emailService.cancellation.greeting': `Dear ${params?.candidateName},`,
       'emailService.cancellation.body': `We regret to inform you that your interview for the position of <strong>${params?.positionTitle}</strong> has been cancelled.`,
-      'emailService.cancellation.cancelledDate': '📅 Cancelled Date:',
-      'emailService.cancellation.cancelledTime': '⏰ Cancelled Time:',
+      'emailService.cancellation.cancelledDate': 'Cancelled Date:',
+      'emailService.cancellation.cancelledTime': 'Cancelled Time:',
       'emailService.cancellation.contactInfo': `If you have any questions, please feel free to contact ${params?.recruiterName}.`,
       'emailService.cancellation.closing': 'Thank you for your understanding,',
       'emailService.cancellation.footer': 'Sent via HRInno Interview Scheduler',
@@ -563,7 +563,7 @@ export async function sendSelfOnboardingNotificationEmail(data: SelfOnboardingNo
   }
 
   const subject = data.assistedCallRequested
-    ? `📞 Call back: ${data.companyName} started paying (assisted onboarding)`
+    ? `Call back: ${data.companyName} started paying (assisted onboarding)`
     : `New paying customer: ${data.companyName} (${data.plan})`
 
   const result = await resend.emails.send({
