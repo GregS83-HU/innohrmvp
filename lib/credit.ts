@@ -18,6 +18,37 @@ interface CompanyWithForfait {
   forfait?: Forfait | Forfait[] | null;
 }
 
+// Same fallback as lib/entitlements.ts: a company with no plan attached
+// (never subscribed, or cancelled) is on Free, so it gets the Free row's
+// allowance rather than 0. Without this, a self-serve Free company could not
+// score a single CV even though Free advertises AI credits.
+const FALLBACK_PLAN_NAME = "Free";
+
+function includedFrom(forfait: Forfait | Forfait[] | null | undefined): number | null {
+  const row = Array.isArray(forfait) ? forfait[0] : forfait;
+  if (!row) return null;
+  return row.included_ai_credits ?? 0;
+}
+
+async function resolveIncludedCredits(
+  forfait: Forfait | Forfait[] | null | undefined
+): Promise<number> {
+  const fromPlan = includedFrom(forfait);
+  if (fromPlan !== null) return fromPlan;
+
+  const { data: free, error } = await supabaseAdmin
+    .from("forfait")
+    .select("included_ai_credits")
+    .eq("forfait_name", FALLBACK_PLAN_NAME)
+    .maybeSingle<Forfait>();
+
+  if (error || !free) {
+    console.error("Free plan row not found for AI credit fallback:", error);
+    return 0; // fail closed
+  }
+  return free.included_ai_credits ?? 0;
+}
+
 /**
  * Consumes 1 AI credit from the company if available.
  * Returns true if the company still has credits left, false if none remain.
@@ -37,13 +68,7 @@ export async function consumeCredit(companyId: string): Promise<boolean> {
     throw new Error("Company not found");
   }
 
-  // Handle Supabase's array vs object behaviour
-  let includedCredits = 0;
-  if (Array.isArray(company.forfait)) {
-    includedCredits = company.forfait[0]?.included_ai_credits ?? 0;
-  } else if (company.forfait && company.forfait.included_ai_credits) {
-    includedCredits = company.forfait.included_ai_credits;
-  }
+  const includedCredits = await resolveIncludedCredits(company.forfait);
 
   const used = company.used_ai_credits ?? 0;
 
@@ -80,12 +105,7 @@ export async function getRemainingCredits(companyId: string): Promise<number> {
 
   if (error || !company) throw new Error("Company not found");
 
-  let includedCredits = 0;
-  if (Array.isArray(company.forfait)) {
-    includedCredits = company.forfait[0]?.included_ai_credits ?? 0;
-  } else if (company.forfait && company.forfait.included_ai_credits) {
-    includedCredits = company.forfait.included_ai_credits;
-  }
+  const includedCredits = await resolveIncludedCredits(company.forfait);
 
   const used = company.used_ai_credits ?? 0;
   return Math.max(includedCredits - used, 0);

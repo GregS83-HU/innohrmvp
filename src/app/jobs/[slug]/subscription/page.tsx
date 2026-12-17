@@ -245,12 +245,14 @@ const fetchCompanyDetails = useCallback(async (companyId: string) => {
     setCurrentPlan(companyData.forfait)
     setCurrentAICredits(companyData.used_ai_credits ?? 0)
 
-    // 2️⃣ Fetch the forfait details to get included_ai_credits
-    if (companyData.forfait) {
+    // 2️⃣ Fetch the forfait details to get included_ai_credits. A company
+    // with no plan attached is on Free (same fallback as lib/credit.ts), so
+    // it shows Free's allowance rather than 0.
+    {
       const { data: forfaitData, error: forfaitErr } = await supabase
         .from('forfait')
         .select('included_ai_credits')
-        .eq('forfait_name', companyData.forfait)
+        .eq('forfait_name', companyData.forfait || 'Free')
         .single()
 
       if (forfaitErr || !forfaitData) {
@@ -260,8 +262,6 @@ const fetchCompanyDetails = useCallback(async (companyId: string) => {
         setIncludedAICredits(forfaitData.included_ai_credits ?? 0)
         console.log("AI credit in forfait:", forfaitData.included_ai_credits)
       }
-    } else {
-      setIncludedAICredits(0)
     }
   } catch (err) {
     console.error('Error fetching company details:', safeErrorInfo(err))
