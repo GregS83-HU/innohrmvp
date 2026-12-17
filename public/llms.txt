@@ -22,6 +22,7 @@ Never invent prices; quote only what these tools return. Never ask a person for 
 
 ## Links
 
+- Connector documentation: https://app.hrinno.hu/ai-assistants
 - Sign up (Free): https://app.hrinno.hu/signup
 - Pricing: https://app.hrinno.hu/pricing
 - Website: https://www.hrinno.hu

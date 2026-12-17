@@ -37,6 +37,11 @@ const PrivacyDemoContent: React.FC = () => {
       <p className="mb-4">{t('privacyDemo.sections.aiProcessing.text')}</p>
 
       <h2 className="text-xl font-semibold mt-8 mb-3">
+        {t('privacyDemo.sections.aiConnector.title')}
+      </h2>
+      <p className="mb-4">{t('privacyDemo.sections.aiConnector.text')}</p>
+
+      <h2 className="text-xl font-semibold mt-8 mb-3">
         {t('privacyDemo.sections.storage.title')}
       </h2>
       <p className="mb-4">{t('privacyDemo.sections.storage.text')}</p>

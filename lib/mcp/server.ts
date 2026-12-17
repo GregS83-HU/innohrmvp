@@ -86,7 +86,7 @@ export function createHrinnoMcpServer(opts: { origin: string }): McpServer {
     {
       title: 'List HRInno plans',
       description:
-        'Returns every HRInno plan (Free, Core, Growth) with its price formula in HUF, the employee range it is valid for, usage limits and included features. Call this before describing or comparing plans.',
+        'Returns every HRInno plan (Free, Core, Growth) with its price formula in HUF, the employee range it is valid for, usage limits and included features.',
       annotations: { title: 'List HRInno plans', ...READ_ONLY },
     },
     async () => json(plansPayload())
@@ -97,7 +97,7 @@ export function createHrinnoMcpServer(opts: { origin: string }): McpServer {
     {
       title: 'Quote an HRInno plan',
       description:
-        'Finds the cheapest HRInno plan that covers a company\'s headcount and the features it needs, and returns the exact price in HUF for the chosen billing period plus what is and is not included. If no self-serve plan fits, explains why and gives the contact details. Never estimate a price yourself; use this.',
+        'Finds the cheapest HRInno plan that covers a company\'s headcount and the features it needs, and returns the exact price in HUF for the chosen billing period plus what is and is not included. If no self-serve plan fits, explains why and gives the contact details.',
       inputSchema: {
         employees: z.number().describe('Number of employees who will use HRInno (whole number, at least 1).'),
         billing_period: z.enum(['month', 'year']).describe('"month" for monthly billing, "year" for annual billing (15% off).'),
@@ -120,7 +120,7 @@ export function createHrinnoMcpServer(opts: { origin: string }): McpServer {
     {
       title: 'Get a Free signup link',
       description:
-        'Returns a link to HRInno\'s signup page, pre-filled with the company name and (optionally) the person\'s first name, to open a Free account. It creates nothing: the person opens the link, enters their work email, chooses their own password and submits the form. Do not pass email addresses or passwords.',
+        'Returns a link to HRInno\'s signup page for a Free account, pre-filled with the company name and (optionally) the person\'s first name. It creates nothing and stores nothing: the person opens the link, enters their own work email and password, and submits the form. Email addresses are rejected as input.',
       inputSchema: {
         company_name: z.string().describe('The company\'s name, 2 to 120 characters.'),
         first_name: z.string().optional().describe('The person\'s first name, optional.'),

@@ -2214,7 +2214,7 @@
   },
   "privacyDemo": {
     "title": "Adatkezelési tájékoztató",
-    "lastUpdated": "Utoljára frissítve: 2026. szeptember 13.",
+    "lastUpdated": "Utoljára frissítve: 2026. december 17.",
     "intro": "Ez az adatkezelési tájékoztató bemutatja, hogyan kezeli a HRInno („HRInno”, „mi”) a személyes adatokat a HRInno plattformon (app.hrinno.hu és a hrinno.hu nyilvános oldalai) keresztül, beleértve az ingyenes, nyilvános Job Assistant eszközt is. A HRInno élő, kereskedelmi, előfizetéses HR-platform, amelyet valódi vállalatok használnak valódi munkavállalóik, jelöltjeik és — adott esetben — egészségüggyel összefüggő dokumentumaik, például orvosi igazolásaik kezelésére; nem demo- vagy tesztkörnyezet. A tájékoztató vonatkozik nyilvános oldalunk látogatóira, az ingyenes Job Assistant felhasználóira, az ügyfeleink által meghirdetett állásokra jelentkező pályázókra, valamint azokra a munkavállalókra, vezetőkre és adminisztrátorokra, akik egy előfizető vállalat HRInno-fiókját használják.",
     "sections": {
       "scope": {
@@ -2261,6 +2261,10 @@
       "aiProcessing": {
         "title": "MI-alapú feldolgozás és automatizált döntések",
         "text": "Több funkció is adatokat küld harmadik fél MI-szolgáltatóknak eredmény generálásához: önéletrajz-értékelés és állásilleszkedés, MI által generált álláshirdetés-leírások, MI-interjúkérdések, -összefoglalók és -értékelések, valamint a javállapot-chatbot. Ahol egy funkció opcionális és hozzájáruláshoz kötött (javállapot-chatbot, nyilvános Job Assistant), kifejezett hozzájárulást kérünk, mielőtt bármilyen fájlt vagy üzenetet egy MI-szolgáltatónak elküldünk. Az orvosi igazolások tudatos kivételt képeznek: tartalmuk soha nem kerül elküldésre semmilyen MI- vagy OCR-szolgáltatásnak (lásd az „Egészségügyi adatok” pontot fentebb). Az álláshirdetésre jelentkező pályázóknak tudniuk kell, hogy a kezdeti önéletrajz-pontszám automatikusan készül, és bizonyos értékelési folyamatokban egy alacsony pontszámú jelentkezést automatikusan „elutasítva” státuszba helyezhet, előzetes emberi áttekintés nélkül; a pályázó bármikor felveheti a kapcsolatot a toborzó vállalattal, hogy kérje ezen automatizált értékelés emberi felülvizsgálatát. Mivel az MI ezen konkrét, pályázók értékelésére történő használata az EU mesterséges intelligenciáról szóló rendeletének magas kockázatú kategóriája alá tartozhat, ügyfeleinkkel együtt dolgozunk az ebből eredő további átláthatósági és emberi felügyeleti kötelezettségeken; ez a téma jelenleg aktív jogi felülvizsgálat alatt áll, és még nincs teljes körűen megvalósítva."
+      },
+      "aiConnector": {
+        "title": "MI-asszisztens csatlakozó",
+        "text": "A HRInno nyilvános csatlakozót kínál (https://app.hrinno.hu/api/mcp), amelyen keresztül MI-asszisztensek, például a Claude vagy a ChatGPT, lekérdezhetik csomagjainkat, árat számolhatnak és regisztrációs linket készíthetnek. A csatlakozó semmilyen fiókhoz, ügyfél-, munkavállalói vagy jelöltadathoz nem fér hozzá, és nem tárolja a rajta keresztül váltott kérdéseket és válaszokat. A visszaélések megelőzése érdekében a kéréseket IP-címenként egy percig a szerver memóriájában számoljuk; ezt a számot nem tároljuk. Ha regisztrációs linket kér egy asszisztenstől, az Ön által megadott cégnév és keresztnév a link címébe kerül, és a link megnyitásakor megjelenhet tárhelyszolgáltatónk technikai hozzáférési naplóiban. Fiók nem jön létre és más adat nem kerül mentésre, amíg Ön maga el nem küldi a regisztrációs űrlapot; e-mail-címe és jelszava soha nem halad át az asszisztensen. Magának az asszisztensnek a használatára annak szolgáltatója saját adatvédelmi tájékoztatója vonatkozik."
       },
       "storage": {
         "title": "Adattárolás és megőrzés",

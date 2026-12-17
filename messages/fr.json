@@ -2522,7 +2522,7 @@
   },
   "privacyDemo": {
     "title": "Avis de confidentialité",
-    "lastUpdated": "Dernière mise à jour : 13 septembre 2026",
+    "lastUpdated": "Dernière mise à jour : 17 décembre 2026",
     "intro": "Cet avis de confidentialité explique comment HRInno (« HRInno », « nous ») traite les données personnelles via la plateforme HRInno (app.hrinno.hu et les pages publiques de hrinno.hu), y compris l'outil public et gratuit Job Assistant. HRInno est une plateforme RH commerciale et payante, utilisée par de vraies entreprises pour gérer de vrais employés, candidats et, le cas échéant, des documents liés à la santé tels que des certificats médicaux — ce n'est pas un environnement de démonstration ou de test. Cet avis s'applique aux visiteurs de notre site public, aux utilisateurs du Job Assistant gratuit, aux candidats qui postulent via les offres d'emploi de nos clients, ainsi qu'aux employés, managers et administrateurs qui utilisent le compte HRInno d'une entreprise cliente.",
     "sections": {
       "scope": {
@@ -2569,6 +2569,10 @@
       "aiProcessing": {
         "title": "Traitement par IA et décisions automatisées",
         "text": "Plusieurs fonctionnalités envoient des données à des prestataires d'IA tiers pour générer un résultat : l'évaluation des CV et leur correspondance avec un poste, la génération de descriptions de poste par IA, les questions, résumés et notations d'entretien par IA, et le chatbot de bien-être IA. Lorsqu'une fonctionnalité est optionnelle et soumise à consentement (chatbot de bien-être, Job Assistant public), nous demandons un consentement explicite avant l'envoi de tout fichier ou message à un prestataire d'IA. Les certificats médicaux font l'objet d'une exception délibérée : leur contenu n'est jamais envoyé à un service d'IA ou d'OCR (voir « Données de santé » ci-dessus). Les candidats postulant à une offre doivent noter qu'un score de CV initial est généré automatiquement et peut, selon le parcours d'évaluation, faire passer automatiquement une candidature faiblement notée à une étape « non retenue » sans examen humain préalable ; un candidat peut à tout moment contacter l'entreprise recruteuse pour demander un examen humain de cette évaluation automatisée. Cette utilisation particulière de l'IA pour évaluer des candidats pouvant relever de la catégorie à haut risque du règlement européen sur l'intelligence artificielle, nous travaillons avec nos clients à la mise en œuvre des obligations supplémentaires de transparence et de supervision humaine qu'implique cette classification ; ce sujet fait l'objet d'un examen juridique actif et n'est pas encore pleinement mis en œuvre."
+      },
+      "aiConnector": {
+        "title": "Connecteur pour assistants IA",
+        "text": "HRInno propose un connecteur public (https://app.hrinno.hu/api/mcp) que des assistants IA comme Claude ou ChatGPT peuvent utiliser pour présenter nos offres, calculer un prix et préparer un lien d'inscription. Le connecteur n'a accès à aucun compte ni à aucune donnée de client, de salarié ou de candidat, et il n'enregistre pas les questions et réponses échangées par son intermédiaire. Pour éviter les abus, nous comptons les requêtes par adresse IP pendant une minute dans la mémoire du serveur ; ce compteur n'est pas conservé. Si vous demandez un lien d'inscription à un assistant, le nom de l'entreprise et le prénom que vous indiquez figurent dans l'adresse de ce lien et peuvent apparaître dans les journaux d'accès techniques de notre hébergeur lorsque vous l'ouvrez. Aucun compte n'est créé et rien d'autre n'est enregistré tant que vous n'avez pas envoyé vous-même le formulaire d'inscription ; votre adresse e-mail et votre mot de passe ne transitent jamais par l'assistant. Votre utilisation de l'assistant lui-même est régie par la politique de confidentialité de son fournisseur."
       },
       "storage": {
         "title": "Conservation et stockage des données",

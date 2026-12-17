@@ -2212,7 +2212,7 @@
   },
   "privacyDemo": {
     "title": "Privacy Notice",
-    "lastUpdated": "Last updated: 13 September 2026",
+    "lastUpdated": "Last updated: 17 December 2026",
     "intro": "This Privacy Notice explains how HRInno (“HRInno”, “we”, “us”) processes personal data through the HRInno platform (app.hrinno.hu and the public pages at hrinno.hu), including the free public Job Assistant tool. HRInno is a live, commercial, subscription-based HR platform used by real companies to manage real employees, candidates, and, where applicable, health-related documents such as medical certificates — it is not a demo or test environment. This notice applies to visitors of our public site, users of the free Job Assistant, job candidates who apply through a customer's job postings, and employees, managers, and administrators who use a subscribing company's HRInno account.",
     "sections": {
       "scope": {
@@ -2259,6 +2259,10 @@
       "aiProcessing": {
         "title": "AI Processing and Automated Decisions",
         "text": "Several features send data to third-party AI providers to generate a result: CV scoring and CV-to-job matching, AI-generated job descriptions, AI interview questions, summaries and scoring, and the AI wellbeing chatbot. Where a feature is optional and consent-gated (the wellbeing chatbot, the public Job Assistant), we ask for explicit consent before any file or message is sent to an AI provider. Medical certificates are a deliberate exception: their content is never sent to any AI or OCR service (see ‘Health data’ above). Candidates applying to a job posting should note that an initial CV score is generated automatically and, on some scoring paths, can automatically move a low-scoring application to a ‘not selected’ pipeline stage without a person reviewing it first; a candidate may contact the hiring company at any time to request human review of that automated assessment. Because this specific use of AI to evaluate job candidates may fall under the high-risk category of the EU Artificial Intelligence Act, we are working with our customers toward the additional transparency and human-oversight obligations that classification entails; this remains an area of active legal review and is not yet fully implemented."
+      },
+      "aiConnector": {
+        "title": "AI assistant connector",
+        "text": "HRInno offers a public connector (https://app.hrinno.hu/api/mcp) that AI assistants such as Claude or ChatGPT can use to list our plans, calculate a price and prepare a signup link. The connector has no access to any account, customer, employee or candidate data, and it does not store the questions or answers exchanged through it. To prevent abuse, we count requests per IP address for one minute in server memory; this count is not stored. If you ask an assistant for a signup link, the company name and first name you provide are placed in that link's address and may appear in our hosting provider's technical access logs when you open it. No account is created and nothing else is saved until you submit the signup form yourself; your email address and password are never sent through the assistant. Your use of the assistant itself is governed by that assistant provider's own privacy policy."
       },
       "storage": {
         "title": "Data Storage and Retention",
