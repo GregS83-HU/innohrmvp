@@ -31,6 +31,18 @@ export type RetentionSetting = {
 const MEDICAL_CERT_BUCKET = 'medical-certificates';
 const CV_BUCKET = 'cvs';
 
+// Fictional candidates inserted by scripts/seed-demo-candidates.sql for the
+// demo company all use this email domain (a reserved, non-routable TLD, so
+// no real candidate can have it). The scheduled sweep skips them so the demo
+// pipeline doesn't empty itself every 30 days. Candidates that demo users
+// upload through the app have real emails and are swept as usual. A manual
+// "delete now" on one specific record still deletes it.
+export const DEMO_SEED_EMAIL_DOMAIN = 'demo-seed.example';
+
+export function isSeededDemoCandidate(email: string | null | undefined): boolean {
+  return typeof email === 'string' && email.trim().toLowerCase().endsWith(`@${DEMO_SEED_EMAIL_DOMAIN}`);
+}
+
 // --- Settings -------------------------------------------------------------
 
 export async function getRetentionSettings(): Promise<RetentionSetting[]> {
@@ -194,13 +206,17 @@ async function sweepCandidates(
   reason: 'scheduled' | 'manual',
   opts: { cutoff?: Date; onlyId?: number; deletedBy?: string | null }
 ): Promise<number> {
-  let query = supabase.from('candidats').select('id, cv_file, created_at');
+  let query = supabase.from('candidats').select('id, cv_file, created_at, candidat_email');
   query = opts.onlyId != null ? query.eq('id', opts.onlyId) : query.lt('created_at', opts.cutoff!.toISOString());
 
-  const { data: rows, error } = await query;
+  const { data, error } = await query;
   if (error) throw error;
 
-  for (const row of rows ?? []) {
+  const rows = opts.onlyId != null
+    ? data ?? []
+    : (data ?? []).filter((row) => !isSeededDemoCandidate(row.candidat_email));
+
+  for (const row of rows) {
     await supabase.from('position_to_candidat').delete().eq('candidat_id', row.id);
 
     if (row.cv_file) {
@@ -219,7 +235,7 @@ async function sweepCandidates(
     });
   }
 
-  return rows?.length ?? 0;
+  return rows.length;
 }
 
 // --- Public API -------------------------------------------------------------
@@ -313,23 +329,23 @@ export async function previewDeletions(): Promise<DeletionPreviewEntry[]> {
         note: orphaned.length > 0 ? `Includes ${orphaned.length} orphaned OCR-staging file(s) with no DB row.` : undefined,
       });
     } else if (setting.data_type === 'cv_company_pipeline') {
-      const { data: sample } = await supabase
+      // Same rows the sweep would delete: seeded demo candidates excluded.
+      const { data: candidates, error } = await supabase
         .from('candidats')
-        .select('id, created_at')
+        .select('id, created_at, candidat_email')
         .lt('created_at', cutoff.toISOString())
-        .order('created_at', { ascending: true })
-        .limit(20);
-      const { count } = await supabase
-        .from('candidats')
-        .select('id', { count: 'exact', head: true })
-        .lt('created_at', cutoff.toISOString());
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      const deletable = (candidates ?? [])
+        .filter((row) => !isSeededDemoCandidate(row.candidat_email))
+        .map(({ id, created_at }) => ({ id, created_at }));
 
       preview.push({
         data_type: setting.data_type,
         retention_days: setting.retention_days,
         cutoff: cutoff.toISOString(),
-        count: count ?? 0,
-        sample: sample ?? [],
+        count: deletable.length,
+        sample: deletable.slice(0, 20),
       });
     } else {
       preview.push({
