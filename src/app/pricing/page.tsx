@@ -6,8 +6,9 @@ import { Check, X, Lock, Info } from 'lucide-react';
 import { useLocale } from 'i18n/LocaleProvider';
 import { trackFunnelEvent } from '../../../lib/funnelTracking';
 import { ASSISTED_ONBOARDING_FEE_HUF } from '../../config/onboarding';
+import { PLANS, type PlanId } from '../../config/pricing';
 
-type PlanKey = 'free' | 'core' | 'growth';
+type PlanKey = PlanId;
 
 // Core and Growth are priced as a flat base fee plus a per-employee fee that
 // scales with headcount. Unlike the original per-seat design, headcount is
@@ -36,11 +37,30 @@ const PLAN_DATA: Record<
     performance: 'locked' | 'notIncluded' | 'included';
     advancedReporting: boolean;
   }
-> = {
-  free: { positions: 2, certificates: 5, credits: 50, baseFeeHuf: null, perSeatFeeHuf: null, minEmployees: null, maxEmployees: null, wellbeing: false, hrOps: 'locked', performance: 'locked', advancedReporting: false },
-  core: { positions: 5, certificates: 10, credits: 100, baseFeeHuf: 25000, perSeatFeeHuf: 1000, minEmployees: null, maxEmployees: 30, wellbeing: false, hrOps: 'included', performance: 'notIncluded', advancedReporting: false },
-  growth: { positions: 10, certificates: 20, credits: 250, baseFeeHuf: 40000, perSeatFeeHuf: 750, minEmployees: 31, maxEmployees: null, wellbeing: true, hrOps: 'included', performance: 'included', advancedReporting: true },
-};
+> = Object.fromEntries(
+  (Object.keys(PLANS) as PlanKey[]).map((key) => {
+    const p = PLANS[key];
+    const has = (f: (typeof p.features)[number]) => p.features.includes(f);
+    return [
+      key,
+      {
+        positions: p.maxOpenPositions,
+        certificates: p.medicalCertificatesPerMonth,
+        credits: p.aiCredits,
+        baseFeeHuf: p.baseFeeHuf,
+        perSeatFeeHuf: p.perSeatFeeHuf,
+        minEmployees: p.minEmployees,
+        maxEmployees: p.maxEmployees,
+        wellbeing: has('wellbeing_chatbot'),
+        hrOps: has('time_attendance') ? 'included' : 'locked',
+        // Free shows performance as "locked" (preview only); a paid plan
+        // without it shows "not included".
+        performance: has('performance') ? 'included' : p.baseFeeHuf === null ? 'locked' : 'notIncluded',
+        advancedReporting: has('advanced_reporting'),
+      },
+    ];
+  })
+) as Record<PlanKey, (typeof PLAN_DATA)[PlanKey]>;
 
 
 export default function PricingPage() {

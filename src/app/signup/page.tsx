@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabaseClient';
 import { trackFunnelEvent } from '../../../lib/funnelTracking';
+import { readSignupPrefill } from '../../../lib/mcp/signupLink';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -15,11 +16,24 @@ export default function SignupPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [startedTracked, setStartedTracked] = useState(false);
+  // Set when the person arrived from a link prepared by an AI assistant
+  // (see lib/mcp/signupLink.ts): company and first name are pre-filled,
+  // everything else - email and password included - is typed here.
+  const [fromAssistant, setFromAssistant] = useState(false);
+
+  useEffect(() => {
+    const prefill = readSignupPrefill(new URLSearchParams(window.location.search));
+    if (prefill.companyName) setCompanyName(prefill.companyName);
+    if (prefill.firstName) setAdminFirstName(prefill.firstName);
+    setFromAssistant(prefill.fromAssistant);
+  }, []);
+
+  const funnelMetadata = fromAssistant ? { via: 'ai_assistant' } : undefined;
 
   const handleFieldFocus = () => {
     if (startedTracked) return;
     setStartedTracked(true);
-    trackFunnelEvent('signup_started', { source: 'marketing_site' });
+    trackFunnelEvent('signup_started', { source: 'marketing_site', metadata: funnelMetadata });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -43,7 +57,7 @@ export default function SignupPage() {
         throw new Error('Account created, but automatic sign-in failed. Please log in manually.');
       }
 
-      trackFunnelEvent('signup_completed', { source: 'marketing_site' });
+      trackFunnelEvent('signup_completed', { source: 'marketing_site', metadata: funnelMetadata });
       // Straight into the setup wizard; it has a "Skip for now" link back
       // to the dashboard for admins who only want to recruit on Free.
       router.push(`/jobs/${data.slug}/onboarding`);
@@ -60,6 +74,13 @@ export default function SignupPage() {
         <p className="text-slate-500 text-sm mb-6">
           Start posting jobs and using the Job Assistant right away, free.
         </p>
+
+        {fromAssistant && (
+          <div className="bg-slate-50 border border-slate-200 text-slate-700 rounded-lg p-3 mb-4 text-sm">
+            Your assistant filled in some details for you. Check them, then add your work email and choose a
+            password. Nothing is created until you click Create account.
+          </div>
+        )}
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 mb-4 text-sm">{error}</div>

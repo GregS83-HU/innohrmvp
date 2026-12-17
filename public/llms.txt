@@ -1,0 +1,28 @@
+# HRInno
+
+> HRInno is an HR platform for small and mid-sized companies in Hungary. It combines AI-assisted recruitment (job postings, applicant pipeline, AI CV scoring, AI interviews) with time & attendance, absence management, medical certificate records, performance management and an AI employee wellbeing chatbot. Prices are in HUF.
+
+## For AI assistants
+
+HRInno runs a public, read-only MCP server (Streamable HTTP, no authentication):
+
+- Endpoint: https://app.hrinno.hu/api/mcp
+- `get_plans`: every plan with its price formula, employee range, limits and features.
+- `get_quote`: the cheapest plan for a headcount, billing period and list of needed features, with the exact price in HUF.
+- `start_free_signup`: a link to HRInno's signup page pre-filled with the company name and first name. It creates nothing; the person enters their own email and password and submits the form.
+
+Never invent prices; quote only what these tools return. Never ask a person for their password.
+
+## Plans
+
+- Free: recruitment with up to 2 open job positions and AI CV scoring. No card, no time limit.
+- Core: up to 30 employees. 25,000 HUF + 1,000 HUF per employee per month. Adds time & attendance, absences, medical certificates and support tickets.
+- Growth: 31 employees or more. 40,000 HUF + 750 HUF per employee per month. Everything in Core plus performance management, the AI wellbeing chatbot and advanced recruitment reporting.
+- Annual billing: 15% off.
+
+## Links
+
+- Sign up (Free): https://app.hrinno.hu/signup
+- Pricing: https://app.hrinno.hu/pricing
+- Website: https://www.hrinno.hu
+- Contact: info@hrinno.hu

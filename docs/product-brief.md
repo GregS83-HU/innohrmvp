@@ -24,7 +24,7 @@ HRInno
 
 ## Last Updated
 
-2026-12-07
+2026-12-17
 
 ## Status
 - Idea
@@ -273,7 +273,9 @@ No native mobile app identified; the product is a responsive web application (Ne
 
 # 6. Features In Development
 
-Based on the most recent commit and work history (not a formally stated roadmap): no net-new customer-facing feature is currently mid-flight. Full self-onboarding (Section 5) is now released and live in production (2026-11-15); before release it was tested end to end with Stripe test payments, one company without and one with the assisted call. The body of work before it (per commit history) was: a security-hardening pass centralizing authorization checks into a single `lib/authz/` layer and closing 16 confirmed critical/high-severity access-control vulnerabilities; a follow-up live-database audit that found and fixed 3 more real vulnerabilities caused by migration files that had never actually been applied to the production database; moving the terms-of-service and impressum pages out to the external marketing site while keeping privacy/cookies in-app; switching the app's default language to Hungarian; a small brand-alignment fix to the app header logo; and closing the last seven server endpoints that lacked a caller check (AI job-description generation, bulk CV re-scoring, the demo-feedback list, two recruiter dashboard lookups, the support-ticket email trigger and the marketing unsubscribe endpoint). All of this is now live and reflected in the relevant sections above, not listed here as pending.
+**AI-assistant readiness ("agentic onboarding"), Free plan only: built and tested on a feature branch, not yet released.** A prospect will be able to ask an AI assistant such as Claude or ChatGPT about HRInno and get accurate answers and a Free account link, without visiting the website first. HRInno exposes a public connector (an MCP server, the open standard both assistants support) with three read-only actions: list the plans (prices, employee ranges, limits, included features), quote the cheapest plan for a given headcount, billing period and set of needed features (exact HUF price, or a plain explanation and contact details when no self-serve plan fits, e.g. a 20-person company needing Growth-only features), and produce a signup link pre-filled with the company name and first name. The assistant never creates the account and never handles a password: the person opens the link, sees a note that their assistant filled in some details, adds their email and password and submits the normal signup form, landing on Free. Signups arriving this way are tagged in funnel analytics (when the visitor has accepted analytics cookies), so the channel can be measured. A public `llms.txt` file describes the product, plans and connector for AI crawlers. Safeguards: no access to any customer, employee or candidate data (enforced by an automated test), per-client rate limiting, and every price comes from the same price list the pricing page uses. Not yet verified with a real Claude or ChatGPT connection, because preview deployments sit behind Vercel login protection; it reaches customers only once released to production. Buying a paid plan through an assistant is deliberately excluded (see Section 7).
+
+Apart from that, based on the most recent commit and work history (not a formally stated roadmap): full self-onboarding (Section 5) is now released and live in production (2026-11-15); before release it was tested end to end with Stripe test payments, one company without and one with the assisted call. The body of work before it (per commit history) was: a security-hardening pass centralizing authorization checks into a single `lib/authz/` layer and closing 16 confirmed critical/high-severity access-control vulnerabilities; a follow-up live-database audit that found and fixed 3 more real vulnerabilities caused by migration files that had never actually been applied to the production database; moving the terms-of-service and impressum pages out to the external marketing site while keeping privacy/cookies in-app; switching the app's default language to Hungarian; a small brand-alignment fix to the app header logo; and closing the last seven server endpoints that lacked a caller check (AI job-description generation, bulk CV re-scoring, the demo-feedback list, two recruiter dashboard lookups, the support-ticket email trigger and the marketing unsubscribe endpoint). All of this is now live and reflected in the relevant sections above, not listed here as pending.
 
 Expected value and priority are not documented for anything else; there is no formally stated in-development feature list beyond what can be inferred from recent work.
 
@@ -281,7 +283,9 @@ Expected value and priority are not documented for anything else; there is no fo
 
 # 7. Planned Features
 
-Not documented in the codebase.
+- **Paid-plan purchase through an AI assistant**: extend the AI-assistant connector so an assistant can hand an existing customer's admin a link to a confirmation page, where they sign in, see the server-computed price and pay through the existing Stripe Checkout. Requested by the founder; on hold until a separate staging database exists, because today every preview and test environment shares the production database and test payments would write into live data.
+
+Nothing else is documented in the codebase.
 
 ---
 

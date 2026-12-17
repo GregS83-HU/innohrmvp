@@ -15,6 +15,7 @@ const AUTHZ_CALL = /\brequire(SuperAdmin|ServiceSecret|AuthenticatedUser|Company
 /** Public by design - anonymous callers are the intended audience. */
 const PUBLIC_BY_DESIGN: Record<string, string> = {
   'signup/route.ts': 'Self-serve signup creates the account; there is no caller yet.',
+  'mcp/route.ts': 'Public MCP server for AI assistants; read-only, rate-limited, no data access (see mcp-no-data-access guard).',
   'contact/route.ts': 'Public lead form; rate-limited and GDPR-consent gated.',
   'positions-public/route.ts': 'Public job board; read-only, open positions only.',
   'analyse-cv/route.ts': 'Candidate applying to a public posting; no candidate account exists.',
