@@ -114,7 +114,15 @@ export async function POST(req: Request) {
 
     let customerId = company.stripe_customer_id
     if (!customerId) {
-      const customer = await stripe.customers.create({ metadata: { company_id: company_id.toString() } })
+      // Name and e-mail on the customer: Checkout then shows the admin's e-mail
+      // prefilled and invoices are addressed to the company.
+      const { data: authUser } = await supabase.auth.admin.getUserById(authCheck.userId)
+      const { data: companyRow } = await supabase.from('company').select('company_name').eq('id', company_id).single()
+      const customer = await stripe.customers.create({
+        email: authUser?.user?.email ?? undefined,
+        name: companyRow?.company_name ?? undefined,
+        metadata: { company_id: company_id.toString() },
+      })
       customerId = customer.id
       await supabase.from('company').update({ stripe_customer_id: customerId }).eq('id', company_id)
     }
@@ -143,6 +151,9 @@ export async function POST(req: Request) {
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer: customerId,
+      // Hungarian checkout page for Hungarian customers (Stripe otherwise uses
+      // the browser language).
+      locale: 'hu',
       line_items: lineItems,
       // Deliberately off: the founding-customer coupons are real Stripe
       // objects scoped to specific products, but they're applied manually

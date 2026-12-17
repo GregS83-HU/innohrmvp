@@ -6,7 +6,7 @@ const ROUTE_PATH = '../../../src/app/api/users/update-manager/route';
 const ADMIN_USER_ID = 'admin-uuid';
 const CALLER_COMPANY_ID = 100;
 const OTHER_COMPANY_ID = 200;
-const USER_COMPANY: Record<string, number> = { 'victim-in-own-company': CALLER_COMPANY_ID, 'victim-elsewhere': OTHER_COMPANY_ID };
+const USER_COMPANY: Record<string, number> = { 'victim-in-own-company': CALLER_COMPANY_ID, 'victim-elsewhere': OTHER_COMPANY_ID, 'some-manager': CALLER_COMPANY_ID, 'outside-manager': OTHER_COMPANY_ID };
 
 let profileUpsertCalled = false;
 
@@ -37,6 +37,10 @@ async function loadRoute() {
                 }
                 const belongs = USER_COMPANY[state.userId as string] === state.companyId;
                 return belongs ? { data: { company_id: state.companyId }, error: null } : { data: null, error: new Error('not found') };
+              },
+              maybeSingle: async () => {
+                const belongs = USER_COMPANY[state.userId as string] === state.companyId;
+                return { data: belongs ? { user_id: state.userId } : null, error: null };
               },
             };
             return builder;
@@ -89,5 +93,12 @@ describe('PATCH /api/users/update-manager', () => {
     const res = await PATCH(req('admin-token', 'victim-in-own-company'));
     expect(res.status).toBe(200);
     expect(profileUpsertCalled).toBe(true);
+  });
+
+  it('rejects a manager from another company', async () => {
+    const { PATCH } = await loadRoute();
+    const res = await PATCH(req('admin-token', 'victim-in-own-company', 'outside-manager'));
+    expect(res.status).toBe(400);
+    expect(profileUpsertCalled).toBe(false);
   });
 });

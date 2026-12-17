@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
+
 import {
   Users,
   Plus,
@@ -23,6 +23,7 @@ import {
 import { AddUserModal } from '../../../../../components/AddUserModal';
 import { useLocale } from '../../../../i18n/LocaleProvider';
 import { safeErrorInfo } from '../../../../../lib/logSafe';
+import { supabase } from '../../../../../lib/supabaseClient';
 
 interface CompanyUser {
   user_id: string;
@@ -38,11 +39,6 @@ interface CompanyUser {
   employment_start_date: string | null;
   is_active: boolean;
 }
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 function ConfirmationModal({
   isOpen,
@@ -265,7 +261,7 @@ function ManagerDropdownPortal({
 export default function CompanyUsersPage() {
   const params = useParams<{ slug: string }>();
   const companySlug = params.slug;
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
 
   const [users, setUsers] = useState<CompanyUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -323,7 +319,9 @@ export default function CompanyUsersPage() {
   const formatDate = (dateString: string | null) => {
     if (!dateString) return t('companyUsers.common.na');
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
+    // Date in the interface language (2026. jan. 5. / Jan 5, 2026 / 5 janv. 2026)
+    const dateLocale = locale === 'hu' ? 'hu-HU' : locale === 'fr' ? 'fr-FR' : 'en-US';
+    return date.toLocaleDateString(dateLocale, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -355,7 +353,8 @@ export default function CompanyUsersPage() {
       });
 
       if (error) {
-        setError(error.message);
+        // 42501 = the database refused: only admins and managers may list users.
+        setError(error.code === '42501' ? t('companyUsers.errors.accessDenied') : error.message);
         return;
       }
 
@@ -422,7 +421,7 @@ export default function CompanyUsersPage() {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session?.access_token) {
-        throw new Error('Failed to update user status');
+        throw new Error(t('companyUsers.errors.updateStatus'));
       }
 
       const res = await fetch('/api/users/update-status', {
@@ -439,13 +438,13 @@ export default function CompanyUsersPage() {
 
       const data = await res.json();
 
-      if (!res.ok) throw new Error(data.error || 'Failed to update user status');
+      if (!res.ok) throw new Error(data.error || t('companyUsers.errors.updateStatus'));
 
       await fetchCompanyUsers();
       setConfirmModal({ isOpen: false, userId: null, userName: '', isActivating: false });
     } catch (err) {
       console.error('Error updating user status:', safeErrorInfo(err));
-      alert(err instanceof Error ? err.message : 'Failed to update user status');
+      alert(err instanceof Error ? err.message : t('companyUsers.errors.updateStatus'));
     } finally {
       setUpdatingStatus(false);
     }
@@ -584,9 +583,9 @@ export default function CompanyUsersPage() {
                   onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
                   className="px-4 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors bg-white"
                 >
-                  <option value="active">Active Users</option>
-                  <option value="inactive">Inactive Users</option>
-                  <option value="all">All Users</option>
+                  <option value="active">{t('companyUsers.filter.activeUsers')}</option>
+                  <option value="inactive">{t('companyUsers.filter.inactiveUsers')}</option>
+                  <option value="all">{t('companyUsers.filter.allUsers')}</option>
                 </select>
               </div>
 
@@ -633,7 +632,7 @@ export default function CompanyUsersPage() {
                 <table className="min-w-full">
                   <thead>
                     <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">{t('companyUsers.table.status')}</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">{t('companyUsers.table.name')}</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">{t('companyUsers.table.email')}</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">{t('companyUsers.table.manager')}</th>
@@ -653,7 +652,7 @@ export default function CompanyUsersPage() {
                             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 ${
                               user.is_active ? 'bg-green-600' : 'bg-slate-300'
                             }`}
-                            title={user.is_active ? 'Active' : 'Inactive'}
+                            title={user.is_active ? t('companyUsers.common.active') : t('companyUsers.common.inactive')}
                           >
                             <span
                               className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
@@ -674,7 +673,7 @@ export default function CompanyUsersPage() {
                             <div>
                               <p className="font-semibold text-slate-900">{user.first_name} {user.last_name}</p>
                               {!user.is_active && (
-                                <span className="text-xs text-red-600 font-medium">Inactive</span>
+                                <span className="text-xs text-red-600 font-medium">{t('companyUsers.common.inactive')}</span>
                               )}
                             </div>
                           </div>
@@ -760,7 +759,7 @@ export default function CompanyUsersPage() {
                           <h3 className="font-semibold text-slate-900 truncate">
                             {user.first_name} {user.last_name}
                             {!user.is_active && (
-                              <span className="ml-2 text-xs text-red-600 font-medium">Inactive</span>
+                              <span className="ml-2 text-xs text-red-600 font-medium">{t('companyUsers.common.inactive')}</span>
                             )}
                           </h3>
                           <div className="flex items-center gap-1 text-sm text-slate-600 mt-1">
@@ -777,7 +776,7 @@ export default function CompanyUsersPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-sm text-slate-500">
                         <Power className="w-4 h-4" />
-                        <span>Status</span>
+                        <span>{t('companyUsers.table.status')}</span>
                       </div>
                       <button
                         onClick={() => handleStatusToggle(user)}

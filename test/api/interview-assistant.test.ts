@@ -33,6 +33,10 @@ async function loadRoute(opts: { positionCompanyId?: number } = {}) {
       if (table === 'openedpositions') {
         return { select: () => ({ eq: () => ({ single: async () => ({ data: { company_id: positionCompanyId }, error: null }) }) }) };
       }
+      if (table === 'users') {
+        // recruiter role (requireRecruiter / requireRecruiterSession)
+        return { select: () => ({ eq: () => ({ single: async () => ({ data: { is_admin: true, is_super_admin: false, is_manager: false, user_firstname: 'Rec', user_lastname: 'Ruiter' }, error: null }) }) }) };
+      }
       if (table === 'company_to_users') {
         return {
           select: () => {

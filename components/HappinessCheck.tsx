@@ -2,14 +2,10 @@
 
 import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
+
 import { Send, MessageCircle, Heart, BarChart3, CheckCircle, ArrowLeft, Smile, Meh, Frown, Lightbulb } from 'lucide-react';
 import { useLocale } from 'i18n/LocaleProvider';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { supabase } from '../lib/supabaseClient';
 
 interface Message {
   id: string;

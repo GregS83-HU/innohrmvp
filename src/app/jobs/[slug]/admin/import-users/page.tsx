@@ -1,13 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { createClient } from '@supabase/supabase-js'
-import * as XLSX from 'xlsx'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+import * as XLSX from 'xlsx'
+import { supabase } from '../../../../../../lib/supabaseClient';
 
 // Define the result type to match what the API returns
 interface ImportResult {

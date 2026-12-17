@@ -69,7 +69,7 @@
     "eyebrow": "Árak",
     "title": "Csomagok a toborzás minden szakaszához",
     "subtitle": "Kezdje ingyen, hogy kipróbálja a HRInno-t. Váltson Core vagy Growth csomagra, ha készen áll a valódi munkaidő-nyilvántartásra és távollét-kezelésre — vagy oldja fel a teljesítménykezelést, az AI jólléti chatbotot és a speciális riportolást is.",
-    "perMonth": "/hó",
+    "perMonth": "Ft/hó",
     "perEmployee": "+ {{price}} Ft / alkalmazott / hó",
     "currentPlanLabel": "Tartalmazza",
     "free": {
@@ -1080,7 +1080,8 @@
       "used": "Felhasznált:",
       "pending": "Függőben:",
       "remaining": "Hátralévő:",
-      "days": "nap"
+      "days": "nap",
+      "unlimited": "Korlátlan"
     }
   },
   "pendingApprovals": {
@@ -1973,13 +1974,17 @@
       "user": "Felhasználó"
     },
     "common": {
-      "na": "N/A"
+      "na": "N/A",
+      "active": "Aktív",
+      "inactive": "Inaktív"
     },
     "errors": {
       "companyNotFound": "A vállalat nem található",
       "fetchCompanyId": "Hiba történt a vállalati azonosító lekérésekor",
       "fetchUsers": "Váratlan hiba történt a felhasználók lekérésekor",
-      "updateManager": "Nem sikerült frissíteni a menedzsert"
+      "updateManager": "Nem sikerült frissíteni a menedzsert",
+      "accessDenied": "A felhasználói listát csak a cég adminisztrátorai és menedzserei láthatják.",
+      "updateStatus": "A felhasználó állapotának frissítése nem sikerült"
     },
     "loading": "Felhasználók betöltése...",
     "errorState": {
@@ -1992,7 +1997,10 @@
     "filter": {
       "allRoles": "Összes szerepkör",
       "admins": "Adminisztrátorok",
-      "users": "Felhasználók"
+      "users": "Felhasználók",
+      "activeUsers": "Aktív felhasználók",
+      "inactiveUsers": "Inaktív felhasználók",
+      "allUsers": "Összes felhasználó"
     },
     "empty": {
       "noUsersFound": "Nem található felhasználó",
@@ -2007,7 +2015,8 @@
       "manager": "Menedzser",
       "startDate": "Kezdés dátuma",
       "role": "Szerepkör",
-      "addManager": "+ Menedzser hozzáadása"
+      "addManager": "+ Menedzser hozzáadása",
+      "status": "Állapot"
     },
     "mobile": {
       "manager": "Menedzser:",
@@ -2584,6 +2593,10 @@
       "backToSuggestions": "← Vissza a javaslatokhoz",
       "yourAnswer": "Az Ön válasza",
       "sending": "Küldés..."
+    },
+    "errors": {
+      "questionFailed": "Nem sikerült betölteni a következő kérdést. Kérjük, próbálja újra.",
+      "retry": "Újrapróbálás"
     }
   },
   "jobAssistant": {
@@ -2741,7 +2754,7 @@
       "annual": "Éves (-15%)",
       "perMonth": "Ft/hó",
       "perYear": "Ft/év",
-      "price": "{{base}} {{per}} + {{seat}} munkatársanként",
+      "price": "{{base}} {{per}} + {{seat}} Ft munkatársanként",
       "rangeMax": "Legfeljebb {{count}} munkatárs",
       "rangeMin": "{{count}} munkatárstól",
       "notEligible": "{{count}} munkatárs esetén nem elérhető",
@@ -2796,5 +2809,29 @@
       "notLoggedIn": "A fiók beállításához kérjük, jelentkezzen be.",
       "adminOnly": "A fiókot csak céges adminisztrátor állíthatja be. Kérjük, forduljon az adminisztrátorhoz."
     }
+  },
+  "signupPage": {
+    "title": "Hozza létre HRInno-fiókját",
+    "subtitle": "Kezdjen el álláshirdetéseket feladni és használni a Job Assistantot azonnal, ingyen.",
+    "fromAssistant": "Az asszisztense kitöltött néhány adatot. Ellenőrizze őket, majd adja meg munkahelyi e-mail-címét és válasszon jelszót. Semmi nem jön létre, amíg a Fiók létrehozása gombra nem kattint.",
+    "companyName": "Cégnév",
+    "firstName": "Keresztnév",
+    "lastName": "Vezetéknév",
+    "email": "Munkahelyi e-mail-cím",
+    "password": "Jelszó",
+    "passwordHint": "Legalább 8 karakter.",
+    "submit": "Fiók létrehozása",
+    "submitting": "Fiók létrehozása folyamatban…",
+    "footer": "A munkaidő-nyilvántartás, a távollétek, a teljesítménymenedzsment és az AI jólléti chatbot a rövid alkalmazáson belüli beállítás és a csomagválasztás után azonnal elérhetővé válik. Nincs szükség hívásra.",
+    "errorGeneric": "Hiba történt. Kérjük, próbálja újra.",
+    "errorAutoLogin": "A fiók létrejött, de az automatikus bejelentkezés nem sikerült. Kérjük, jelentkezzen be kézzel."
+  },
+  "absenceCalendarPage": {
+    "loading": "Naptár betöltése...",
+    "title": "Naptárnézet",
+    "subtitle": "Éves távollét-áttekintés",
+    "myView": "Saját nézet",
+    "teamView": "Csapatnézet",
+    "balances": "Szabadságkeretek"
   }
 }

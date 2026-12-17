@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '../../../../lib/supabaseServerClient'
-import { requireCompanyMemberSession } from '../../../../lib/authz'
+import { requireRecruiterSession } from '../../../../lib/authz'
 
 export async function POST(request: Request) {
   const { candidat_id, comment } = await request.json()
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   // company — so the route is no longer a single point of failure if it's
   // ever switched to a service-role client. The RLS policy itself is
   // untouched and still the enforcing layer underneath.
-  const authCheck = await requireCompanyMemberSession(supabase)
+  const authCheck = await requireRecruiterSession(supabase)
   if (!authCheck.authorized) {
     return NextResponse.json({ error: authCheck.error }, { status: authCheck.status })
   }

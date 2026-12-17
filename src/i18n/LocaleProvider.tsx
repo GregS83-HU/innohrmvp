@@ -82,6 +82,12 @@
       }
     }, []);
 
+    // Keep <html lang> in step with the language actually shown (the root
+    // layout renders the default; screen readers and search engines use it).
+    useEffect(() => {
+      document.documentElement.lang = locale;
+    }, [locale]);
+
     const setLocale = useCallback((newLocale: Locale) => {
       setLocaleState(newLocale);
 

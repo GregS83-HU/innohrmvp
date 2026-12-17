@@ -55,6 +55,8 @@ export default function InterviewChat({
   const [isConcluding, setIsConcluding] = useState(false)
   const [closingMessage, setClosingMessage] = useState('')
   const [error, setError] = useState('')
+  // Arguments of the last question request, so the candidate can retry it.
+  const lastQuestionRequest = useRef<{ history: Message[]; nextNumber: number } | null>(null)
 
   // Suggested answers state
   const [currentSuggestions, setCurrentSuggestions] = useState<string[]>([])
@@ -184,6 +186,7 @@ export default function InterviewChat({
   // ─── Fetch next question + suggestions ──────────────────────────────────────
   const fetchNextQuestion = useCallback(
     async (history: Message[], nextNumber: number) => {
+      lastQuestionRequest.current = { history, nextNumber }
       setIsLoadingQuestion(true)
       setError('')
       setCurrentSuggestions([])
@@ -204,7 +207,7 @@ export default function InterviewChat({
         })
 
         const data = await res.json()
-        if (!res.ok) throw new Error(data.error || 'Failed to get question')
+        if (!res.ok) throw new Error(data.error || 'question request failed')
 
         const newMessage: Message = { role: 'interviewer', content: data.question }
         setMessages(prev => [...prev, newMessage])
@@ -215,12 +218,15 @@ export default function InterviewChat({
           setCurrentSuggestions(data.suggestions)
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load question')
+        // The server's message is technical English; show the candidate a
+        // translated one with a retry button instead.
+        console.error('Interview question error:', safeErrorInfo(err))
+        setError(t('interview.errors.questionFailed'))
       } finally {
         setIsLoadingQuestion(false)
       }
     },
-    [cvText, jobDescription, positionName, language]
+    [cvText, jobDescription, positionName, language, t]
   )
 
   // ─── Conclude interview ──────────────────────────────────────────────────────
@@ -488,8 +494,20 @@ export default function InterviewChat({
         {/* Error */}
         {error && (
           <div className="flex justify-center">
-            <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-2 text-xs text-red-600">
-              {error}
+            <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-2 text-xs text-red-600 flex items-center gap-3">
+              <span>{error}</span>
+              {lastQuestionRequest.current && !isLoadingQuestion && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const req = lastQuestionRequest.current
+                    if (req) fetchNextQuestion(req.history, req.nextNumber)
+                  }}
+                  className="font-medium underline hover:no-underline"
+                >
+                  {t('interview.errors.retry')}
+                </button>
+              )}
             </div>
           </div>
         )}

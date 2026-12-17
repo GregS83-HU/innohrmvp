@@ -354,3 +354,43 @@ export function requireEmailToken(email: string, token: string | null | undefine
   }
   return { authorized: true, userId: 'email-token' };
 }
+
+/**
+ * Recruiter: company member (same checks as requireCompanyMember) AND an
+ * admin, super admin or manager. Candidate data - CVs, AI analyses, scores,
+ * comments, interviews - is for the people hiring, not every employee of the
+ * company (an employee's token used to get the whole pipeline).
+ */
+async function hasRecruiterRole(userId: string, client: SupabaseClient = getSupabase()): Promise<boolean> {
+  const { data, error } = await client
+    .from('users')
+    .select('is_admin, is_super_admin, is_manager')
+    .eq('id', userId)
+    .single();
+  if (error || !data) return false;
+  const role = data as { is_admin: boolean | null; is_super_admin: boolean | null; is_manager: boolean | null };
+  return !!(role.is_admin || role.is_super_admin || role.is_manager);
+}
+
+export async function requireRecruiter(request: Request, companyId?: number): Promise<AuthzResult> {
+  const membership = await requireCompanyMember(request, companyId);
+  if (!membership.authorized) return membership;
+  if (!(await hasRecruiterRole(membership.userId))) {
+    return { authorized: false, status: 403, error: 'Access denied' };
+  }
+  return membership;
+}
+
+/** Session-client variant of requireRecruiter (see requireCompanyMemberSession). */
+export async function requireRecruiterSession(
+  supabase: SupabaseClient,
+  companyId?: number
+): Promise<AuthzResult> {
+  const membership = await requireCompanyMemberSession(supabase, companyId);
+  if (!membership.authorized) return membership;
+  // Own row: readable through the caller's session (users RLS).
+  if (!(await hasRecruiterRole(membership.userId, supabase))) {
+    return { authorized: false, status: 403, error: 'Access denied' };
+  }
+  return membership;
+}

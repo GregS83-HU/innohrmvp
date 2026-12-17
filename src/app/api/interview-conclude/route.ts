@@ -3,6 +3,7 @@ export const runtime = "nodejs";
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { safeErrorInfo } from '../../../../lib/logSafe';
+import { AI_MODEL_PRIMARY, AI_MODEL_FALLBACK } from '../../../../lib/ai/models';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,7 +15,7 @@ interface Message {
   content: string;
 }
 
-async function callOpenRouterAPI(prompt: string, model = 'openai/gpt-3.5-turbo') {
+async function callOpenRouterAPI(prompt: string, model = AI_MODEL_PRIMARY) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 60000);
 
@@ -122,7 +123,7 @@ Respond ONLY with valid JSON, no markdown, no backticks, no preamble.
 Example: {"score": 7, "summary": "The candidate demonstrated..."}`;
 
     const rawResponse = await callOpenRouterAPI(prompt)
-      .catch(() => callOpenRouterAPI(prompt, 'anthropic/claude-3-haiku'));
+      .catch(() => callOpenRouterAPI(prompt, AI_MODEL_FALLBACK));
 
     const { score, summary } = extractAndParseJSON(rawResponse);
 

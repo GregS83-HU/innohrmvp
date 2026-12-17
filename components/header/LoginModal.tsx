@@ -135,6 +135,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 placeholder={t('loginModal.fields.emailPlaceholder')}
                 value={login}
                 onChange={(e) => setLogin(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') onLogin(); }}
+                autoComplete="email"
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
               />
             </div>
@@ -149,6 +151,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 placeholder={t('loginModal.fields.passwordPlaceholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') onLogin(); }}
+                autoComplete="current-password"
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-colors"
               />
             </div>
@@ -188,6 +192,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 type="email"
                 value={login}
                 onChange={(e) => setLogin(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleResetPassword(); }}
                 placeholder={t('loginModal.fields.emailPlaceholder')}
                 className="w-full px-4 py-3 border border-slate-300 rounded-lg"
               />

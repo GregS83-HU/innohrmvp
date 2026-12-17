@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
+
 import {
   Clock,
   Check,
@@ -14,7 +14,9 @@ import {
   Loader2,
 } from 'lucide-react';
 import { useLocale } from 'i18n/LocaleProvider';
+import { intlLocale } from 'i18n/config';
 import { safeErrorInfo } from '../../../../../lib/logSafe';
+import { supabase } from '../../../../../lib/supabaseClient';
 
 // --------------------
 // Types
@@ -69,15 +71,12 @@ interface ActionResponse {
 interface UserData {
   id: string;
   full_name?: string;
+  user_firstname?: string | null;
+  user_lastname?: string | null;
   email?: string;
 }
 
 // Initialize Supabase client
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
 const getAuthHeaders = async (): Promise<Record<string, string>> => {
   const {
     data: { session },
@@ -89,7 +88,7 @@ const getAuthHeaders = async (): Promise<Record<string, string>> => {
 // TimeClock Component
 // --------------------
 function TimeClock({ userId, userName }: { userId: string; userName: string }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [clockedIn, setClockedIn] = useState(false);
   const [clockInTime, setClockInTime] = useState<Date | null>(null);
@@ -214,13 +213,13 @@ function TimeClock({ userId, userName }: { userId: string; userName: string }) {
   };
 
   const formatTime = (d: Date) =>
-    d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    d.toLocaleTimeString(intlLocale(locale), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   const formatDate = (d: Date) =>
-    d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    d.toLocaleDateString(intlLocale(locale), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const formatDateShort = (s: string) =>
-    new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    new Date(s).toLocaleDateString(intlLocale(locale), { month: 'short', day: 'numeric', year: 'numeric' });
   const formatTimeShort = (s: string) =>
-    new Date(s).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+    new Date(s).toLocaleTimeString(intlLocale(locale), { hour: '2-digit', minute: '2-digit', hour12: false });
 
   const calculateWorkedHours = () => {
     if (!clockInTime) return '0:00';
@@ -479,7 +478,7 @@ function TimeClock({ userId, userName }: { userId: string; userName: string }) {
 // Page Component (Default Export)
 // --------------------
 export default function TimeClockPage({ params }: PageProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -494,7 +493,7 @@ export default function TimeClockPage({ params }: PageProps) {
 
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
-          router.push(`/jobs/${resolvedParams.slug}/login`);
+          router.push(`/jobs/${resolvedParams.slug}`); // company home shows the login
           return;
         }
 
@@ -548,7 +547,7 @@ export default function TimeClockPage({ params }: PageProps) {
   return (
     <TimeClock 
       userId={currentUser.id} 
-      userName={currentUser.full_name || currentUser.email || 'User'} 
+      userName={currentUser.full_name || [currentUser.user_firstname, currentUser.user_lastname].filter(Boolean).join(' ') || currentUser.email || ''} 
     />
   );
 }

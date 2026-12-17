@@ -245,7 +245,9 @@ export default async function CVAnalysePage({
         jobDescription={position.position_description}
         jobDescriptionDetailed={position.position_description_detailed}
         positionId={position.id.toString()}
-        gdpr_file_url={position.company?.gdpr_file_url || ''}
+        // No company privacy notice uploaded: the candidate still has to accept
+        // a notice before applying, so point to HRInno's own (/privacy).
+        gdpr_file_url={position.company?.gdpr_file_url || '/privacy'}
         companyName={position.company?.company_name || ''}
         // NEW ENRICHMENT FIELDS - PASS THEM TO CLIENT
         location={position.location}

@@ -48,6 +48,17 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'User not found in your company' }, { status: 404 });
     }
 
+    // The new manager must be in the same company too (see users-creation).
+    const { data: managerMembership } = await supabase
+      .from('company_to_users')
+      .select('user_id')
+      .eq('user_id', managerId)
+      .eq('company_id', authCheck.companyId)
+      .maybeSingle();
+    if (!managerMembership) {
+      return NextResponse.json({ error: 'Manager not found in your company' }, { status: 400 });
+    }
+
     // Check if user_profiles record exists
     const { data: existingProfile } = await supabase
       .from('user_profiles')

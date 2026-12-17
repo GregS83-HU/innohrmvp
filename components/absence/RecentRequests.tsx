@@ -6,13 +6,9 @@ import StatusBadge from './StatusBadge';
 import { LeaveRequest } from '../../types/absence';
 import { CertificateStatusBadge } from './../CertificateStatusBadge';
 import { formatDate as defaultFormatDate } from '../../utils/formatDate';
-import { createClient } from '@supabase/supabase-js';
-import { getUserManager, getUserName } from '../../utils/absenceNotifications';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { getUserManager, getUserName } from '../../utils/absenceNotifications';
+import { supabase } from '../../lib/supabaseClient';
 
 type Props = {
   requests: LeaveRequest[];

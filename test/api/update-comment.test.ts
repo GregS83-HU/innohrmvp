@@ -47,6 +47,10 @@ async function loadRoute(opts: { authenticated?: boolean; hasMembership?: boolea
           }),
         };
       }
+      if (table === 'users') {
+        // recruiter role (requireRecruiter / requireRecruiterSession)
+        return { select: () => ({ eq: () => ({ single: async () => ({ data: { is_admin: true, is_super_admin: false, is_manager: false, user_firstname: 'Rec', user_lastname: 'Ruiter' }, error: null }) }) }) };
+      }
       if (table === 'company_to_users') {
         return {
           select: (_cols?: string) => ({

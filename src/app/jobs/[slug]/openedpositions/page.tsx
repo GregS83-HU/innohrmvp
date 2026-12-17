@@ -3,6 +3,7 @@ import PositionsList from "./PositionList";
 import { Analytics } from "@vercel/analytics/next"
 import { Metadata } from 'next'
 import { safeErrorInfo } from '../../../../../lib/logSafe';
+import { createServerClient } from '../../../../../lib/supabaseServerClient';
 
 type Position = {
   id: number;
@@ -25,13 +26,22 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  
+  // Use the company's real name, not its URL slug ("Jobs at demo").
+  let companyName = slug;
+  try {
+    const supabase = createServerClient();
+    const { data } = await supabase.from('company').select('company_name').eq('slug', slug).maybeSingle();
+    if (data?.company_name) companyName = data.company_name;
+  } catch {
+    // fall back to the slug
+  }
+
   return {
-    title: `Jobs at ${slug} | Job Board`,
-    description: `Browse available positions at ${slug}. Find your next career opportunity.`,
+    title: `${companyName} – állásajánlatok | HRInno`,
+    description: `${companyName} nyitott pozíciói. Jelentkezzen online.`,
     openGraph: {
-      title: `Jobs at ${slug}`,
-      description: `Browse available positions at ${slug}`,
+      title: `${companyName} – állásajánlatok`,
+      description: `${companyName} nyitott pozíciói`,
     },
   }
 }

@@ -20,6 +20,8 @@ async function loadRoute(opts: { hasMembership?: boolean } = {}) {
       return { data: { user: null }, error: new Error('invalid token') };
     },
     tables: {
+      // recruiter role (requireRecruiter)
+      users: () => ({ data: { is_admin: true, is_super_admin: false, is_manager: false, user_firstname: 'Rec', user_lastname: 'Ruiter' }, error: null }),
       company_to_users: () =>
         hasMembership
           ? { data: { company_id: CALLER_COMPANY_ID }, error: null }

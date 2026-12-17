@@ -47,7 +47,7 @@ async function loadRoute(opts: { positionCompanyId?: number; existingInterviewPo
         return { data: { id: 5, status: state.payload }, error: null };
       },
       candidats: () => ({ data: { candidat_email: 'a@x.com', candidat_firstname: 'Jane', candidat_lastname: 'Doe' }, error: null }),
-      users: () => ({ data: { user_firstname: 'Rec', user_lastname: 'Ruiter' }, error: null }),
+      users: () => ({ data: { is_admin: true, is_super_admin: false, is_manager: false, user_firstname: 'Rec', user_lastname: 'Ruiter' }, error: null }),
     },
   });
   (client as any).auth.admin = { getUserById: vi.fn(async () => ({ data: { user: { email: 'rec@x.com' } }, error: null })) };

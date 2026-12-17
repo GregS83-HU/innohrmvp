@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createServerClient } from '../../../../lib/supabaseServerClient'
-import { requireCompanyMemberSession } from '../../../../lib/authz'
+import { requireRecruiterSession } from '../../../../lib/authz'
 import { safeErrorInfo } from '../../../../lib/logSafe';
 
 export async function POST(request: Request) {
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     // cookie-scoped client (so the "Company members can update own position
     // candidates" RLS policy applies) plus an explicit app-level check
     // mirroring that same policy, matching update-comment's pattern exactly.
-    const authCheck = await requireCompanyMemberSession(supabase)
+    const authCheck = await requireRecruiterSession(supabase)
     if (!authCheck.authorized) {
       return NextResponse.json({ error: authCheck.error }, { status: authCheck.status })
     }

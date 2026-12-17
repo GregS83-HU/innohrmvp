@@ -4,6 +4,11 @@ import { useLocale } from 'i18n/LocaleProvider';
 import { CalendarDays } from 'lucide-react';
 import { LeaveBalance } from '../../types/absence';
 
+// Leave types without a yearly cap (sick leave with certificate, study
+// leave) are stored with 999 days; show that as unlimited, not "999 days".
+const UNLIMITED_DAYS = 999;
+const isUnlimited = (days: number) => days >= UNLIMITED_DAYS;
+
 const LeaveBalances: React.FC<{ balances: LeaveBalance[] }> = ({ balances }) => {
   const { t } = useLocale();
   const currentYear = new Date().getFullYear();
@@ -36,7 +41,7 @@ const LeaveBalances: React.FC<{ balances: LeaveBalance[] }> = ({ balances }) => 
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-slate-600">{t('leaveBalances.fields.total')}</span>
-                  <span className="font-medium">{balance.total_days} {t('leaveBalances.fields.days')}</span>
+                  <span className="font-medium">{isUnlimited(balance.total_days) ? t('leaveBalances.fields.unlimited') : `${balance.total_days} ${t('leaveBalances.fields.days')}`}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600">{t('leaveBalances.fields.used')}</span>
@@ -48,7 +53,7 @@ const LeaveBalances: React.FC<{ balances: LeaveBalance[] }> = ({ balances }) => 
                 </div>
                 <div className="flex justify-between border-t pt-2">
                   <span className="text-slate-600">{t('leaveBalances.fields.remaining')}</span>
-                  <span className="font-bold text-green-600">{balance.remaining_days} {t('leaveBalances.fields.days')}</span>
+                  <span className="font-bold text-green-600">{isUnlimited(balance.total_days) ? t('leaveBalances.fields.unlimited') : `${balance.remaining_days} ${t('leaveBalances.fields.days')}`}</span>
                 </div>
               </div>
             </div>

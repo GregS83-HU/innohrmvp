@@ -2,13 +2,14 @@
 export const runtime = "nodejs";
 import { NextRequest, NextResponse } from 'next/server';
 import { safeErrorInfo } from '../../../../lib/logSafe';
+import { AI_MODEL_PRIMARY, AI_MODEL_FALLBACK } from '../../../../lib/ai/models';
 
 interface Message {
   role: 'interviewer' | 'candidate';
   content: string;
 }
 
-async function callOpenRouterAPI(prompt: string, model = 'openai/gpt-3.5-turbo') {
+async function callOpenRouterAPI(prompt: string, model = AI_MODEL_PRIMARY) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
 
@@ -103,7 +104,7 @@ Respond ONLY with valid JSON in this exact format, no markdown, no backticks:
 {"question": "...", "suggestions": ["...", "...", "..."]}`;
 
     const raw = await callOpenRouterAPI(prompt)
-      .catch(() => callOpenRouterAPI(prompt, 'anthropic/claude-3-haiku'));
+      .catch(() => callOpenRouterAPI(prompt, AI_MODEL_FALLBACK));
 
     const parsed = extractAndParseJSON(raw);
 

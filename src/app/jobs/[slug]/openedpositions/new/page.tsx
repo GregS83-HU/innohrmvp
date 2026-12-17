@@ -4,7 +4,7 @@ import { useSessionContext } from '@supabase/auth-helpers-react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { Plus, BarChart3, CheckCircle, AlertCircle, Activity, Lock } from 'lucide-react'
-import { createClient } from '@supabase/supabase-js'
+
 import { useLocale } from 'i18n/LocaleProvider'
 
 import { PositionForm, PositionFormData, isSalaryRangeInvalid } from '../../../../../../components/newposition/PositionForm'
@@ -12,11 +12,7 @@ import { AIGenerateModal } from '../../../../../../components/newposition/AIGene
 import { ConfirmAnalysisModal } from '../../../../../../components/newposition//ConfirmAnalysisModal'
 import { safeErrorInfo } from '../../../../../../lib/logSafe';
 import { DEFAULT_CANDIDATE_FEEDBACK_TONE } from '../../../../../../lib/candidateFeedbackTone';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+import { supabase } from '../../../../../../lib/supabaseClient';
 
 const DEFAULT_FORM: PositionFormData = {
   positionName: '',

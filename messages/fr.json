@@ -69,7 +69,7 @@
     "eyebrow": "Tarifs",
     "title": "Des formules pour chaque étape du recrutement",
     "subtitle": "Commencez gratuitement pour découvrir HRInno. Passez à Core ou Growth quand vous êtes prêt à gérer le suivi du temps et les absences de votre équipe — ou pour débloquer la gestion de la performance, le chatbot de bien-être IA et les rapports avancés.",
-    "perMonth": "/mois",
+    "perMonth": "HUF/mois",
     "perEmployee": "+ {{price}} Ft / employé / mois",
     "currentPlanLabel": "Inclus",
     "free": {
@@ -1080,7 +1080,8 @@
       "used": "Utilisés :",
       "pending": "En attente :",
       "remaining": "Restants :",
-      "days": "jours"
+      "days": "jours",
+      "unlimited": "Illimité"
     }
   },
   "pendingApprovals": {
@@ -1973,13 +1974,17 @@
       "user": "Utilisateur"
     },
     "common": {
-      "na": "N/A"
+      "na": "N/A",
+      "active": "Actif",
+      "inactive": "Inactif"
     },
     "errors": {
       "companyNotFound": "Entreprise non trouvée",
       "fetchCompanyId": "Erreur lors de la récupération de l'ID de l'entreprise",
       "fetchUsers": "Erreur inattendue lors de la récupération des utilisateurs",
-      "updateManager": "Échec de la mise à jour du responsable"
+      "updateManager": "Échec de la mise à jour du responsable",
+      "accessDenied": "Seuls les administrateurs et managers de l'entreprise peuvent voir la liste des utilisateurs.",
+      "updateStatus": "Échec de la mise à jour du statut de l'utilisateur"
     },
     "loading": "Chargement des utilisateurs...",
     "errorState": {
@@ -1992,7 +1997,10 @@
     "filter": {
       "allRoles": "Tous les Rôles",
       "admins": "Admins",
-      "users": "Utilisateurs"
+      "users": "Utilisateurs",
+      "activeUsers": "Utilisateurs actifs",
+      "inactiveUsers": "Utilisateurs inactifs",
+      "allUsers": "Tous les utilisateurs"
     },
     "empty": {
       "noUsersFound": "Aucun utilisateur trouvé",
@@ -2007,7 +2015,8 @@
       "manager": "Responsable",
       "startDate": "Date de Début",
       "role": "Rôle",
-      "addManager": "+ Ajouter un responsable"
+      "addManager": "+ Ajouter un responsable",
+      "status": "Statut"
     },
     "mobile": {
       "manager": "Responsable :",
@@ -2892,6 +2901,10 @@
       "backToSuggestions": "← Retour aux suggestions",
       "yourAnswer": "Votre réponse",
       "sending": "Envoi en cours..."
+    },
+    "errors": {
+      "questionFailed": "Impossible de charger la question suivante. Veuillez réessayer.",
+      "retry": "Réessayer"
     }
   },
   "jobAssistant": {
@@ -3049,7 +3062,7 @@
       "annual": "Annuel (-15 %)",
       "perMonth": "HUF/mois",
       "perYear": "HUF/an",
-      "price": "{{base}} {{per}} + {{seat}} par employé",
+      "price": "{{base}} {{per}} + {{seat}} HUF par employé",
       "rangeMax": "Jusqu'à {{count}} employés",
       "rangeMin": "À partir de {{count}} employés",
       "notEligible": "Non disponible pour {{count}} employés",
@@ -3104,5 +3117,29 @@
       "notLoggedIn": "Veuillez vous connecter pour configurer votre compte.",
       "adminOnly": "Seul un administrateur de l'entreprise peut configurer le compte. Veuillez contacter votre administrateur."
     }
+  },
+  "signupPage": {
+    "title": "Créez votre compte HRInno",
+    "subtitle": "Publiez des offres et utilisez le Job Assistant tout de suite, gratuitement.",
+    "fromAssistant": "Votre assistant a pré-rempli certaines informations. Vérifiez-les, puis ajoutez votre e-mail professionnel et choisissez un mot de passe. Rien n'est créé tant que vous n'avez pas cliqué sur Créer le compte.",
+    "companyName": "Nom de l'entreprise",
+    "firstName": "Votre prénom",
+    "lastName": "Votre nom",
+    "email": "E-mail professionnel",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 8 caractères.",
+    "submit": "Créer le compte",
+    "submitting": "Création du compte…",
+    "footer": "Le suivi du temps, les absences, la gestion de la performance et le chatbot de bien-être IA se débloquent dès que vous terminez la courte configuration et choisissez une offre. Aucun appel nécessaire.",
+    "errorGeneric": "Une erreur s'est produite. Veuillez réessayer.",
+    "errorAutoLogin": "Compte créé, mais la connexion automatique a échoué. Veuillez vous connecter manuellement."
+  },
+  "absenceCalendarPage": {
+    "loading": "Chargement du calendrier...",
+    "title": "Vue calendrier",
+    "subtitle": "Vue annuelle des absences",
+    "myView": "Ma vue",
+    "teamView": "Vue d'équipe",
+    "balances": "Soldes de congés"
   }
 }

@@ -47,6 +47,7 @@ export async function POST(req: Request) {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       customer: company.stripe_customer_id,
+      locale: 'hu',
       line_items: [{ price: price_id, quantity: 1 }],
       success_url: `${return_url}?success_credit=true`,
       cancel_url: `${return_url}?canceled_credit=true`,

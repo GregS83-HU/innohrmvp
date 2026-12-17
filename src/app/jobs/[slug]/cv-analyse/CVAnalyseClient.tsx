@@ -128,6 +128,10 @@ export default function CVAnalyseClient({
     formData.append('jobDescriptionDetailed', jobDescriptionDetailed)
     formData.append('positionId', positionId)
     formData.append('companySlug', companySlug)
+    // Consents the candidate just gave; the server records the dates only
+    // when these are present.
+    formData.append('gdprConsent', gdprAccepted ? 'true' : 'false')
+    formData.append('aiConsent', aiConsentAccepted ? 'true' : 'false')
 
     setLoading(true)
     setError('')

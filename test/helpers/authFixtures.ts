@@ -49,7 +49,7 @@ export const COMPANY_B = 999;
 
 export const PERSONAS = {
   admin: { token: 'admin-token', id: 'admin-a', company: COMPANY_A, is_admin: true, is_super_admin: false, manager_id: null },
-  manager: { token: 'manager-token', id: 'manager-a', company: COMPANY_A, is_admin: false, is_super_admin: false, manager_id: null },
+  manager: { token: 'manager-token', id: 'manager-a', company: COMPANY_A, is_admin: false, is_super_admin: false, is_manager: true, manager_id: null },
   employee: { token: 'employee-token', id: 'employee-a', company: COMPANY_A, is_admin: false, is_super_admin: false, manager_id: 'manager-a' },
   otherAdmin: { token: 'other-admin-token', id: 'admin-b', company: COMPANY_B, is_admin: true, is_super_admin: false, manager_id: null },
   superAdmin: { token: 'super-token', id: 'super-1', company: COMPANY_A, is_admin: true, is_super_admin: true, manager_id: null },
@@ -76,7 +76,7 @@ export function personaTables() {
   return {
     users: (s: { filters: Record<string, unknown> }) => {
       const p = byId.get(s.filters['id'] as string);
-      return p ? { data: { id: p.id, is_admin: p.is_admin, is_super_admin: p.is_super_admin, email: `${p.id}@test.local` } } : { data: null, error: new Error('not found') };
+      return p ? { data: { id: p.id, is_admin: p.is_admin, is_super_admin: p.is_super_admin, is_manager: 'is_manager' in p ? p.is_manager : false, email: `${p.id}@test.local` } } : { data: null, error: new Error('not found') };
     },
     company_to_users: (s: { filters: Record<string, unknown>; head?: boolean }) => {
       if (s.head) return { count: 3 };

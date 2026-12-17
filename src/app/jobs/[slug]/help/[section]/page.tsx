@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { LOCALE_COOKIE } from '../../../../../i18n/config';
+import { LOCALE_COOKIE, defaultLocale } from '../../../../../i18n/config';
 import { getHelpSection } from '../../../../../../lib/help/content';
 
 export default async function HelpSectionPage({
@@ -12,7 +12,7 @@ export default async function HelpSectionPage({
 }) {
   const { section } = await params;
   const cookieStore = await cookies();
-  const locale = cookieStore.get(LOCALE_COOKIE)?.value || 'en';
+  const locale = cookieStore.get(LOCALE_COOKIE)?.value || defaultLocale;
 
   const doc = getHelpSection(section, locale);
   if (!doc) notFound();

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
+
 import {
   Ticket,
   Plus,
@@ -19,11 +19,7 @@ import {
   Paperclip
 } from 'lucide-react';
 import { useLocale } from '../../../../i18n/LocaleProvider';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { supabase } from '../../../../../lib/supabaseClient';
 
 interface TicketData {
   id: string;
@@ -99,7 +95,7 @@ export default function TicketsPage() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        router.push(`/jobs/${companySlug}/login`);
+        router.push(`/jobs/${companySlug}`); // company home shows the login
         return;
       }
 
