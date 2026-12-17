@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { Metadata } from 'next'
 import { safeErrorInfo } from '../../../../../lib/logSafe';
 import { createServerClient } from '../../../../../lib/supabaseServerClient';
+import { fetchPublicPositions } from '../../../../../lib/positions/publicPositions';
 
 type Position = {
   id: number;
@@ -53,31 +54,18 @@ export default async function JobPage({
 }) {
   const { slug } = await params;
 
-  const baseUrl = process.env.NODE_ENV === 'development'
-  ? "http://localhost:3000"
-  : (process.env.NEXT_PUBLIC_SITE_URL || 
-     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"));
-
-
-
   let positions: Position[] = [];
 
   try {
-    const res = await fetch(`${baseUrl}/api/positions-public?slug=${slug}`, {
-      // Use revalidation instead of no-store for better performance
-      next: { revalidate: 300 }, // Revalidate every 5 minutes
-    });
-    
-    if (!res.ok) {
-      console.error('Failed to fetch positions:', res.status, res.statusText);
-      // Don't throw here, just use empty array
+    const { data, error } = await fetchPublicPositions(createServerClient(), slug);
+    if (error) {
+      console.error('Failed to load positions:', safeErrorInfo(error));
     } else {
-      const data: ApiResponse = await res.json();
-      positions = data.positions ?? [];
+      positions = (data ?? []) as unknown as Position[];
     }
   } catch (err) {
     console.error('Error fetching positions:', safeErrorInfo(err));
-    // Continue with empty array
+    // Continue with empty array; the list loads them in the browser
   }
 
   return (

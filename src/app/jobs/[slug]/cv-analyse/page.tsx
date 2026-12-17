@@ -82,10 +82,10 @@ export async function generateMetadata({
       const position = await fetchPositionData(positionId, slug);
       if (position) {
         return {
-          title: `Apply for ${position.position_name} | ${position.company?.company_name || slug}`,
-          description: `Apply for the ${position.position_name} position. ${position.position_description}`,
+          title: `${position.position_name} – jelentkezés | ${position.company?.company_name || slug}`,
+          description: `Jelentkezés: ${position.position_name}. ${position.position_description}`,
           openGraph: {
-            title: `Apply for ${position.position_name}`,
+            title: `${position.position_name} – jelentkezés`,
             description: position.position_description,
           },
         };
@@ -96,8 +96,8 @@ export async function generateMetadata({
   }
 
   return {
-    title: `Apply for Position | ${slug}`,
-    description: `Submit your CV for analysis and application.`,
+    title: `Jelentkezés | ${slug}`,
+    description: `Töltse fel önéletrajzát a jelentkezéshez.`,
   };
 }
 

@@ -1843,7 +1843,8 @@
   "statsPage": {
     "error": {
       "missingPositionId": "Hiányzik a pozíció azonosító.",
-      "loadingError": "Hiba történt a statisztika betöltése közben."
+      "loadingError": "Hiba történt a statisztika betöltése közben.",
+      "loginRequired": "A statisztika megtekintéséhez jelentkezzen be a cég adminisztrátoraként vagy menedzsereként."
     },
     "noCandidates": "Ehhez a pozícióhoz nincs jelentkező."
   },

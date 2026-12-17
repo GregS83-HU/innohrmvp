@@ -79,6 +79,18 @@ export default async function StatsPage({
     }
 
  
+  // Not logged in (or not allowed): the database refuses (42501). Ask the
+  // visitor to log in instead of showing, and logging, a loading error.
+  if (error && (error as { code?: string }).code === '42501') {
+    return (
+      <div className="w-full max-w-7xl mx-auto px-4 py-8">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-6 text-center">
+          <p className="text-slate-700">{t('statsPage.error.loginRequired')}</p>
+        </div>
+      </div>
+    )
+  }
+
   if (error) {
     console.error('Erreur chargement stats:', safeErrorInfo(error))
     return (

@@ -1843,7 +1843,8 @@
   "statsPage": {
     "error": {
       "missingPositionId": "L'identifiant du poste est manquant.",
-      "loadingError": "Erreur lors du chargement des statistiques."
+      "loadingError": "Erreur lors du chargement des statistiques.",
+      "loginRequired": "Connectez-vous en tant qu'administrateur ou manager de cette entreprise pour voir les statistiques."
     },
     "noCandidates": "Aucun candidat pour ce poste."
   },
