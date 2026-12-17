@@ -1,3 +1,4 @@
+-- Applied to production on 2026-12-17 (SQL Editor).
 -- Follow-up to 20261217180000: scope HR access to medical certificates,
 -- leave requests and ticket attachments to the caller's own company, and add
 -- the missing permission checks to get_pending_certificates and

@@ -1,3 +1,4 @@
+-- Applied to production on 2026-12-17 (SQL Editor).
 -- HOTFIX for 20261217180000: the membership guard added to get_company_users
 -- referenced an unqualified "user_id", which collides with the function's own
 -- RETURNS TABLE(user_id ...) column -> every call failed with
