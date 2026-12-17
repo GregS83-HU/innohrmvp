@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import { sendInterviewInvitation, sendInterviewCancellation } from '../../../../lib/email-service'
 import { getServerTranslation } from '../../../i18n/server-translations'
-import { requireCompanyMember } from '../../../../lib/authz'
+import { requireRecruiter } from '../../../../lib/authz'
 import { safeErrorInfo } from '../../../../lib/logSafe';
 
 const supabase = createClient(
@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const candidat_id = searchParams.get('candidat_id')
   if (!candidat_id) return NextResponse.json([], { status: 200 })
 
-  const authCheck = await requireCompanyMember(req)
+  const authCheck = await requireRecruiter(req)
   if (!authCheck.authorized) {
     return NextResponse.json({ error: authCheck.error }, { status: authCheck.status })
   }
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Position not found' }, { status: 404 })
     }
 
-    const authCheck = await requireCompanyMember(req, positionForAuth.company_id)
+    const authCheck = await requireRecruiter(req, positionForAuth.company_id)
     if (!authCheck.authorized) {
       return NextResponse.json({ error: authCheck.error }, { status: authCheck.status })
     }
@@ -269,7 +269,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: 'Position not found' }, { status: 404 })
   }
 
-  const authCheck = await requireCompanyMember(req, positionForAuth.company_id)
+  const authCheck = await requireRecruiter(req, positionForAuth.company_id)
   if (!authCheck.authorized) {
     return NextResponse.json({ error: authCheck.error }, { status: authCheck.status })
   }

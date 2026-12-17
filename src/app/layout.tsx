@@ -7,6 +7,7 @@ import ClientProvider from "./ClientProvider";
 import { LocaleProvider } from "../i18n/LocaleProvider";
 import { messages } from "../i18n/messages";
 import CookieConsent from "../../components/CookieConsent";
+import { defaultLocale } from "../i18n/config";
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -22,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sora.variable} ${inter.variable}`}>
+    <html lang={defaultLocale} suppressHydrationWarning className={`${sora.variable} ${inter.variable}`}>
       <body>
         <LocaleProvider messages={messages}>
           <ClientProvider>

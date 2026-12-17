@@ -14,6 +14,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useLocale } from 'i18n/LocaleProvider';
+import { intlLocale } from 'i18n/config';
 
 interface ManagerTimeClockDashboardProps {
   managerId: string;
@@ -55,7 +56,7 @@ export default function ManagerTimeClockDashboard({
   managerId,
   managerName,
 }: ManagerTimeClockDashboardProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const session = useSession();
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
   const [pendingEntries, setPendingEntries] = useState<PendingEntry[]>([]);
@@ -194,7 +195,7 @@ export default function ManagerTimeClockDashboard({
   };
 
   const formatTime = (dateString: string) => {
-    return new Date(dateString).toLocaleTimeString('en-US', {
+    return new Date(dateString).toLocaleTimeString(intlLocale(locale), {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
@@ -202,7 +203,7 @@ export default function ManagerTimeClockDashboard({
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(intlLocale(locale), {
       month: 'short',
       day: 'numeric',
     });

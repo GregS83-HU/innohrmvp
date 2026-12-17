@@ -84,17 +84,28 @@ async function loadRoute(opts: { positionExists?: boolean } = {}) {
   return import(ROUTE_PATH);
 }
 
-function req(positionId: string, companySlug = 'a-different-company') {
+function req(positionId: string, companySlug = 'a-different-company', consent = true) {
   const form = new FormData();
   form.set('file', new File(['%PDF-1.4'], 'cv.pdf', { type: 'application/pdf' }));
   form.set('jobDescription', 'We need an engineer');
   form.set('positionId', positionId);
   form.set('companySlug', companySlug);
+  if (consent) {
+    form.set('gdprConsent', 'true');
+    form.set('aiConsent', 'true');
+  }
   return new Request('http://localhost/api/analyse-cv', { method: 'POST', body: form });
 }
 
 describe('POST /api/analyse-cv', () => {
   beforeEach(() => vi.resetModules());
+
+  it('rejects an application sent without the privacy and AI consents', async () => {
+    const { POST } = await loadRoute();
+    const res = await POST(req('42', 'a-different-company', false));
+    expect(res.status).toBe(400);
+    expect(consumeCreditMock).not.toHaveBeenCalled();
+  });
 
   it('rejects with 404 for a nonexistent positionId (previously: no validation at all, a candidate/relation row was still created)', async () => {
     const { POST } = await loadRoute({ positionExists: false });

@@ -6,7 +6,7 @@ const ROUTE_PATH = '../../../src/app/api/stats/route/[positionId]/route';
 const CALLER_USER_ID = 'caller-uuid';
 const CALLER_COMPANY_ID = 100;
 
-async function loadRoute(opts: { positionExists?: boolean; positionCompanyId?: number } = {}) {
+async function loadRoute(opts: { positionExists?: boolean; positionCompanyId?: number; employee?: boolean } = {}) {
   vi.resetModules();
   const positionExists = opts.positionExists ?? true;
   const positionCompanyId = opts.positionCompanyId ?? CALLER_COMPANY_ID;
@@ -18,6 +18,8 @@ async function loadRoute(opts: { positionExists?: boolean; positionCompanyId?: n
     tables: {
       openedpositions: () =>
         positionExists ? { data: { company_id: positionCompanyId }, error: null } : { data: null, error: new Error('not found') },
+      // recruiter role (requireRecruiter)
+      users: () => ({ data: opts.employee ? { is_admin: false, is_super_admin: false, is_manager: false } : { is_admin: true, is_super_admin: false, is_manager: false, user_firstname: 'Rec', user_lastname: 'Ruiter' }, error: null }),
       company_to_users: (state) => {
         const targetCompany = state.filters['company_id'];
         if (targetCompany === CALLER_COMPANY_ID) return { data: { company_id: CALLER_COMPANY_ID }, error: null };
@@ -71,5 +73,11 @@ describe('GET /api/stats/route/[positionId]', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.candidates).toEqual([{ candidat_id: 1, candidat_score: 8 }]);
+  });
+
+  it('rejects with 403 for an employee of the same company (candidate data is for recruiters)', async () => {
+    const { GET } = await loadRoute({ employee: true });
+    const res = await GET(req('http://localhost/api/stats/route/42', 'valid-token'), { params: Promise.resolve({ positionId: '42' }) });
+    expect(res.status).toBe(403);
   });
 });

@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Plus, X, CheckCircle, Loader2, Search, Calendar, UserCircle, Users } from 'lucide-react';
-import { createClient } from '@supabase/supabase-js';
+
 import { useLocale } from 'i18n/LocaleProvider';
+import { supabase } from '../lib/supabaseClient';
 
 interface AddUserModalProps {
   isOpen: boolean;
@@ -18,11 +19,6 @@ interface CompanyUser {
   last_name: string;
   email: string;
 }
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 // Generate random password
 const generatePassword = () => {

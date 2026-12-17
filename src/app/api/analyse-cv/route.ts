@@ -11,6 +11,7 @@ import { consumeCredit } from '../../../../lib/credit';
 import { getPrompt, fillPromptVariables, PromptNotFoundError, PromptDatabaseError } from '../../../../lib/prompts';
 import { buildCandidateFeedbackToneInstruction, DEFAULT_CANDIDATE_FEEDBACK_TONE, isCandidateFeedbackTone } from '../../../../lib/candidateFeedbackTone';
 import { safeErrorInfo } from '../../../../lib/logSafe';
+import { fillMissingContact } from '../../../../lib/cvContactFallback';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -224,6 +225,11 @@ export async function POST(req: NextRequest) {
     const jobDescription = formData.get('jobDescription') as string;
     const positionId = formData.get('positionId') as string;
     const source = formData.get('source') as string || 'Candidate Upload';
+    // The apply form requires both boxes before it uploads; refuse otherwise so
+    // the consent dates saved below are always real.
+    if (formData.get('gdprConsent') !== 'true' || formData.get('aiConsent') !== 'true') {
+      return NextResponse.json({ error: 'Consent required' }, { status: 400 });
+    }
 
     if (!positionId) {
       return NextResponse.json({ error: 'Position ID requis.' }, { status: 400 });
@@ -320,7 +326,10 @@ export async function POST(req: NextRequest) {
 
     console.log('AI analysis completed');
 
-    const aiData = extractAndParseJSON(rawResponse, 'combined analysis');
+    const parsedAi = extractAndParseJSON(rawResponse, 'combined analysis');
+    // The AI sometimes leaves the contact fields empty; read them from the CV
+    // text instead of saving a nameless candidate (see lib/cvContactFallback).
+    const aiData = fillMissingContact(parsedAi, fullCvText);
     const {
       score,
       analysis,

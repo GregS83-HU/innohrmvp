@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { createClient } from '@supabase/supabase-js';
+
 import {
   Briefcase, Plus, Smile, BarChart3, Stethoscope, Target, Users, CalendarClock,
   CreditCard, UserCog, TicketPlus, AlertTriangle, CheckCircle, LogIn, Rocket, ChevronRight,
@@ -12,11 +12,7 @@ import { useHeaderLogic } from '../../../../../hooks/useHeaderLogic';
 import { LoginModal } from '../../../../../components/header/';
 import { useModuleAccess } from '../../../../../hooks/useModuleAccess';
 import { buttonClass, cardClass, eyebrowClass, iconTileClass, pageClass } from '../../../../../components/ui/styles';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { supabase } from '../../../../../lib/supabaseClient';
 
 // Private SaaS entry point for a specific, already-onboarded company -
 // reached only by someone who already knows their company's slug (e.g.

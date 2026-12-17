@@ -7,6 +7,7 @@ import { useLocale } from 'i18n/LocaleProvider';
 import { trackFunnelEvent } from '../../../lib/funnelTracking';
 import { ASSISTED_ONBOARDING_FEE_HUF } from '../../config/onboarding';
 import { PLANS, type PlanId } from '../../config/pricing';
+import { formatHuf } from '../../../lib/formatNumber';
 
 type PlanKey = PlanId;
 
@@ -117,14 +118,14 @@ export default function PricingPage() {
                     <span className="text-3xl font-bold text-gray-900">{t('pricing.free.price')}</span>
                   ) : (
                     <>
-                      <span className="text-3xl font-bold text-gray-900">{data.baseFeeHuf.toLocaleString()}</span>
+                      <span className="text-3xl font-bold text-gray-900">{formatHuf(data.baseFeeHuf)}</span>
                       <span className="text-gray-500"> {t('pricing.perMonth')}</span>
                     </>
                   )}
                 </div>
                 {data.perSeatFeeHuf !== null && (
                   <p className="text-sm text-gray-500 mb-1">
-                    {t('pricing.perEmployee', { price: data.perSeatFeeHuf.toLocaleString() })}
+                    {t('pricing.perEmployee', { price: formatHuf(data.perSeatFeeHuf) })}
                   </p>
                 )}
                 {data.maxEmployees !== null && (
@@ -216,7 +217,7 @@ export default function PricingPage() {
         <div className="max-w-3xl mx-auto bg-white rounded-xl shadow p-5 flex items-start gap-3 mb-3">
           <Info className="w-5 h-5 text-brand-600 flex-shrink-0 mt-0.5" />
           <p className="text-sm text-gray-600">
-            {t('pricing.onboardingFeeNote', { fee: ASSISTED_ONBOARDING_FEE_HUF.toLocaleString() })}
+            {t('pricing.onboardingFeeNote', { fee: formatHuf(ASSISTED_ONBOARDING_FEE_HUF) })}
           </p>
         </div>
 

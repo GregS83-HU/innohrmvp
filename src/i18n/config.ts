@@ -10,3 +10,8 @@ export type Locale = (typeof locales)[number];
 
 // Cookie name for storing user's locale preference
 export const LOCALE_COOKIE = 'NEXT_LOCALE';
+// BCP 47 tag for Intl / toLocale*String, so dates and times follow the
+// interface language instead of a hard-coded 'en-US'.
+export function intlLocale(locale: string): string {
+  return locale === 'hu' ? 'hu-HU' : locale === 'fr' ? 'fr-FR' : 'en-US';
+}

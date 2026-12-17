@@ -3,7 +3,7 @@ import StatsTable from './StatsTable'
 import { Analytics } from "@vercel/analytics/next"
 import { getServerTranslation } from '../../../../i18n/server-translations'
 import { cookies } from 'next/headers'
-import { LOCALE_COOKIE } from '../../../../i18n/config'
+import { LOCALE_COOKIE, defaultLocale } from '../../../../i18n/config'
 import { safeErrorInfo } from '../../../../../lib/logSafe';
 
 type Candidat = {
@@ -35,7 +35,7 @@ export default async function StatsPage({
 }) {
   // Get locale from cookies
   const cookieStore = await cookies()
-  const locale = cookieStore.get(LOCALE_COOKIE)?.value || 'en'
+  const locale = cookieStore.get(LOCALE_COOKIE)?.value || defaultLocale
   const t = getServerTranslation(locale)
 
   const params = await searchParams

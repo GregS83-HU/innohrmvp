@@ -1,7 +1,7 @@
 // src/app/api/candidates/signed-cv-url/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { requireAuthenticatedUser, requireCompanyMember } from '../../../../../lib/authz';
+import { requireAuthenticatedUser, requireRecruiter } from '../../../../../lib/authz';
 import { safeErrorInfo } from '../../../../../lib/logSafe';
 
 const supabase = createClient(
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "candidate_ids is required" }, { status: 400 });
     }
 
-    const authCheck = await requireCompanyMember(req);
+    const authCheck = await requireRecruiter(req);
     if (!authCheck.authorized) {
       return NextResponse.json({ error: authCheck.error }, { status: authCheck.status });
     }

@@ -1,10 +1,11 @@
 // components/CalendarLeaveModal.tsx
 import React, { useState, useEffect } from 'react';
-import { createClient } from '@supabase/supabase-js';
+
 import { useLocale } from 'i18n/LocaleProvider';
 import { X, Loader2, CheckCircle, Upload } from 'lucide-react';
 import CertificateUploadModal from '../../CertificateUploadModal';
 import { createLeaveRequestNotification } from '../../../utils/absenceNotifications';
+import { supabase } from '../../../lib/supabaseClient';
 
 // --- Types ---
 interface LeaveType {
@@ -47,11 +48,6 @@ function formatDateForInput(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 const CalendarLeaveModal: React.FC<CalendarLeaveModalProps> = ({
   isOpen,

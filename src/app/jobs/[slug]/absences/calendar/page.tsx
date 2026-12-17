@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { createClient, User } from '@supabase/supabase-js';
+import { User } from '@supabase/supabase-js';
 import { Calendar, Download, ArrowLeft, Loader2, Users, User as UserIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import YearCalendarGrid from '../../../../../../components/absence/Calendar/year_calendar_grid';
@@ -9,11 +9,8 @@ import CalendarLegend from '../../../../../../components/absence/Calendar/calend
 import CalendarLeaveModal from '../../../../../../components/absence/Calendar/calendar_leave_modal';
 import { LeaveBalance, LeaveRequest } from '../../../../../../types/absence';
 import { safeErrorInfo } from '../../../../../../lib/logSafe';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { supabase } from '../../../../../../lib/supabaseClient';
+import { useLocale } from 'i18n/LocaleProvider';
 
 // Match the types that YearCalendarGrid expects internally
 interface CalendarDataForGrid {
@@ -62,6 +59,7 @@ interface TeamData {
 
 const CalendarPage: React.FC = () => {
   const router = useRouter();
+  const { t } = useLocale();
   const [currentUser, setCurrentUser] = useState<User | undefined>();
   const [loading, setLoading] = useState(true);
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
@@ -221,7 +219,7 @@ const CalendarPage: React.FC = () => {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="bg-white p-8 rounded-xl shadow-sm">
           <Loader2 className="w-8 h-8 animate-spin text-brand-600 mx-auto mb-4" />
-          <p className="text-slate-600 text-center">Loading calendar...</p>
+          <p className="text-slate-600 text-center">{t('absenceCalendarPage.loading')}</p>
         </div>
       </div>
     );
@@ -240,8 +238,8 @@ const CalendarPage: React.FC = () => {
               <Calendar className="w-6 h-6 text-brand-600" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Calendar View</h1>
-              <p className="text-slate-600">Year-round absence overview</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{t('absenceCalendarPage.title')}</h1>
+              <p className="text-slate-600">{t('absenceCalendarPage.subtitle')}</p>
             </div>
           </div>
 
@@ -253,10 +251,10 @@ const CalendarPage: React.FC = () => {
             {isManager && (
               <div className="flex bg-white border border-slate-200 rounded-xl p-1">
                 <button onClick={() => setViewMode('my')} className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${viewMode === 'my' ? 'bg-brand-600 text-white shadow-md' : 'text-slate-600 hover:text-slate-900'}`}>
-                  <UserIcon className="w-4 h-4 inline mr-1" /> My View
+                  <UserIcon className="w-4 h-4 inline mr-1" /> {t('absenceCalendarPage.myView')}
                 </button>
                 <button onClick={() => setViewMode('manager')} className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${viewMode === 'manager' ? 'bg-brand-600 text-white shadow-md' : 'text-slate-600 hover:text-slate-900'}`}>
-                  <Users className="w-4 h-4 inline mr-1" /> Team View
+                  <Users className="w-4 h-4 inline mr-1" /> {t('absenceCalendarPage.teamView')}
                 </button>
               </div>
             )}
@@ -278,12 +276,12 @@ const CalendarPage: React.FC = () => {
 
         {viewMode === 'my' && calendarData?.leave_balances && (
           <div className="bg-white rounded-xl p-4 shadow-sm border border-slate-100 mt-4 print:hidden">
-            <h3 className="font-semibold text-slate-900 mb-3 text-sm">Leave Balances</h3>
+            <h3 className="font-semibold text-slate-900 mb-3 text-sm">{t('absenceCalendarPage.balances')}</h3>
             <div className="flex flex-wrap gap-4">
               {calendarData.leave_balances.map(b => (
                 <div key={b.leave_type_id} className="flex items-center gap-2">
                   <div className="w-3 h-3 rounded-full" style={{ backgroundColor: b.leave_type_color }} />
-                  <span className="text-sm text-slate-600">{b.leave_type_name_hu}: <span className="font-semibold text-slate-900 ml-1">{b.remaining_days}/{b.total_days}</span></span>
+                  <span className="text-sm text-slate-600">{b.leave_type_name_hu}: <span className="font-semibold text-slate-900 ml-1">{b.total_days >= 999 ? t('leaveBalances.fields.unlimited') : `${b.remaining_days}/${b.total_days}`}</span></span>
                 </div>
               ))}
             </div>

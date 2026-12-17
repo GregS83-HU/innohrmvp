@@ -24,8 +24,9 @@ export async function POST(req: NextRequest) {
       isManager = false, // ✅ New field with default false
     } = body;
 
-    // Validate required fields
-    if (!managerId) {
+    // Employees need a manager (leave requests are routed to them); a new
+    // manager may be created without one.
+    if (!managerId && !isManager) {
       return NextResponse.json(
         { error: 'Manager ID is required' },
         { status: 400 }
@@ -50,6 +51,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Company not found' }, { status: 500 });
     }
     const companyId = authCheck.companyId;
+
+    // The manager must belong to the same company: a manager_id from another
+    // company would route this employee's leave requests (and their details)
+    // to an outsider.
+    if (managerId) {
+      const { data: managerMembership } = await supabase
+        .from('company_to_users')
+        .select('user_id')
+        .eq('user_id', managerId)
+        .eq('company_id', companyId)
+        .maybeSingle();
+      if (!managerMembership) {
+        return NextResponse.json({ error: 'Manager not found in your company' }, { status: 400 });
+      }
+    }
 
     // Seat cap: block adding a new employee past the plan's max_employees.
     // Existing employees are never affected by this check - see
@@ -101,7 +117,7 @@ export async function POST(req: NextRequest) {
     // 4️⃣ Insert into user_profiles with manager and employment date
     const { error: profileError } = await supabase.from('user_profiles').insert({
       user_id: userId,
-      manager_id: managerId,
+      manager_id: managerId || null,
       employment_start_date: employmentStartDate,
     });
 

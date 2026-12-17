@@ -145,6 +145,36 @@ describe('POST /api/stripe/webhook', () => {
     });
   });
 
+  it('ignores test-mode events in production', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    try {
+      const { POST } = await loadRoute();
+      const res = await POST(new Request('http://localhost/api/stripe/webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': 'valid-signature' },
+        body: JSON.stringify({ id: 'evt_test', type: 'invoice.payment_succeeded', livemode: false, data: { object: { subscription: 'sub_new', customer: 'cus_1', billing_reason: 'subscription_create' } } }),
+      }));
+      expect(await res.json()).toMatchObject({ ignored: expect.any(String) });
+      expect(companyUpdates()).toHaveLength(0);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('completes self-onboarding when the invoice uses the 2025+ (basil) shape', async () => {
+    const { POST } = await loadRoute({ assisted: true });
+    await POST(event('invoice.payment_succeeded', {
+      parent: { subscription_details: { subscription: 'sub_new' } },
+      customer: 'cus_1',
+      billing_reason: 'subscription_create',
+      status: 'paid',
+      amount_paid: 9700000,
+      currency: 'huf',
+      lines: { data: [{ pricing: { price_details: { price: 'price_onb' } } }] },
+    }));
+    expect(completeSelfOnboarding).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ companyId: '100' }));
+  });
+
   it('does not complete self-onboarding on a renewal invoice', async () => {
     const { POST } = await loadRoute();
     await POST(event('invoice.payment_succeeded', { subscription: 'sub_new', customer: 'cus_1', billing_reason: 'subscription_cycle', status: 'paid', amount_paid: 100, currency: 'huf', lines: { data: [] } }));

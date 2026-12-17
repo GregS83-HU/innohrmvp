@@ -16,7 +16,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { loadStripe } from '@stripe/stripe-js';
+// "pure": Stripe.js only loads when the payment step starts (cookie consent).
+import { loadStripe } from '@stripe/stripe-js/pure';
 import {
   Building2, Users, CreditCard, CheckCircle2, Check, Phone, Loader2, ArrowRight, ArrowLeft, Lock, UserPlus,
 } from 'lucide-react';

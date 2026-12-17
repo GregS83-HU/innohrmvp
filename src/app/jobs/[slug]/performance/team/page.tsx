@@ -5,17 +5,13 @@ import { useSession } from '@supabase/auth-helpers-react'
 import { useRouter, useParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Users, AlertTriangle, Target, TrendingUp } from 'lucide-react'
-import { createClient } from '@supabase/supabase-js'
+
 import { useLocale } from 'i18n/LocaleProvider'
 import { useModuleAccess } from '../../../../../../hooks/useModuleAccess'
 import LockedModuleNotice from '../../../../../../components/entitlements/LockedModuleNotice'
 import { safeErrorInfo } from '../../../../../../lib/logSafe';
 import StatusDot from '../../../../../../components/ui/StatusDot';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+import { supabase } from '../../../../../../lib/supabaseClient';
 
 interface Goal {
   id: string

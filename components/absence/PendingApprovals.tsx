@@ -5,13 +5,9 @@ import { Bell, RefreshCw, CheckCircle, FileText } from 'lucide-react';
 import { PendingApproval } from '../../types/absence';
 import { formatDate as defaultFormatDate } from '../../utils/formatDate';
 import { createLeaveReviewNotification, getUserName } from '../../utils/absenceNotifications';
-import { createClient } from '@supabase/supabase-js';
-import ApprovalModal from './ApprovalModal';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import ApprovalModal from './ApprovalModal';
+import { supabase } from '../../lib/supabaseClient';
 
 type Props = {
   approvals: PendingApproval[];

@@ -69,7 +69,7 @@
     "eyebrow": "Pricing",
     "title": "Plans for every stage of hiring",
     "subtitle": "Start free to try HRInno. Upgrade to Core or Growth when you're ready to run real time & attendance and absences for your team — or unlock performance management, the AI wellbeing chatbot, and advanced reporting too.",
-    "perMonth": "/month",
+    "perMonth": "HUF/month",
     "perEmployee": "+ {{price}} Ft / employee / month",
     "currentPlanLabel": "Includes",
     "free": {
@@ -1078,7 +1078,8 @@
       "used": "Used:",
       "pending": "Pending:",
       "remaining": "Remaining:",
-      "days": "days"
+      "days": "days",
+      "unlimited": "Unlimited"
     }
   },
   "pendingApprovals": {
@@ -1971,13 +1972,17 @@
       "user": "User"
     },
     "common": {
-      "na": "N/A"
+      "na": "N/A",
+      "active": "Active",
+      "inactive": "Inactive"
     },
     "errors": {
       "companyNotFound": "Company not found",
       "fetchCompanyId": "Error fetching company ID",
       "fetchUsers": "Unexpected error fetching users",
-      "updateManager": "Failed to update manager"
+      "updateManager": "Failed to update manager",
+      "accessDenied": "Only company admins and managers can see the user list.",
+      "updateStatus": "Failed to update user status"
     },
     "loading": "Loading users...",
     "errorState": {
@@ -1990,7 +1995,10 @@
     "filter": {
       "allRoles": "All Roles",
       "admins": "Admins",
-      "users": "Users"
+      "users": "Users",
+      "activeUsers": "Active users",
+      "inactiveUsers": "Inactive users",
+      "allUsers": "All users"
     },
     "empty": {
       "noUsersFound": "No users found",
@@ -2005,7 +2013,8 @@
       "manager": "Manager",
       "startDate": "Start Date",
       "role": "Role",
-      "addManager": "+ Add manager"
+      "addManager": "+ Add manager",
+      "status": "Status"
     },
     "mobile": {
       "manager": "Manager:",
@@ -2582,6 +2591,10 @@
       "backToSuggestions": "Back to suggestions",
       "yourAnswer": "Your answer",
       "sending": "Sending..."
+    },
+    "errors": {
+      "questionFailed": "We could not load the next question. Please try again.",
+      "retry": "Try again"
     }
   },
   "jobAssistant": {
@@ -2739,7 +2752,7 @@
       "annual": "Annual (-15%)",
       "perMonth": "HUF/month",
       "perYear": "HUF/year",
-      "price": "{{base}} {{per}} + {{seat}} per employee",
+      "price": "{{base}} {{per}} + {{seat}} HUF per employee",
       "rangeMax": "Up to {{count}} employees",
       "rangeMin": "From {{count}} employees",
       "notEligible": "Not available for {{count}} employees",
@@ -2794,5 +2807,29 @@
       "notLoggedIn": "Please log in to set up your account.",
       "adminOnly": "Only a company admin can set up the account. Please ask your admin."
     }
+  },
+  "signupPage": {
+    "title": "Create your HRInno account",
+    "subtitle": "Start posting jobs and using the Job Assistant right away, free.",
+    "fromAssistant": "Your assistant filled in some details for you. Check them, then add your work email and choose a password. Nothing is created until you click Create account.",
+    "companyName": "Company name",
+    "firstName": "Your first name",
+    "lastName": "Your last name",
+    "email": "Work email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "submit": "Create account",
+    "submitting": "Creating your account…",
+    "footer": "Time & attendance, absences, performance management, and the AI wellbeing chatbot unlock as soon as you finish the short in-app setup and choose a plan. No call needed.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorAutoLogin": "Account created, but automatic sign-in failed. Please log in manually."
+  },
+  "absenceCalendarPage": {
+    "loading": "Loading calendar...",
+    "title": "Calendar view",
+    "subtitle": "Year-round absence overview",
+    "myView": "My view",
+    "teamView": "Team view",
+    "balances": "Leave balances"
   }
 }

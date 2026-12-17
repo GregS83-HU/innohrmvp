@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import OpenAI from 'openai';
 import { safeErrorInfo } from '../../../../../../lib/logSafe';
+import { AI_MODEL_PRIMARY } from '../../../../../../lib/ai/models';
 
 const openai = new OpenAI({
   baseURL: 'https://openrouter.ai/api/v1',
@@ -51,7 +52,7 @@ Respond ONLY with a valid JSON object in this exact format:
 }`;
 
     const completion = await openai.chat.completions.create({
-      model: 'openai/gpt-3.5-turbo',
+      model: AI_MODEL_PRIMARY,
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.5,
     });

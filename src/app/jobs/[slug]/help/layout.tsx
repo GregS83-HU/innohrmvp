@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { LOCALE_COOKIE } from '../../../../i18n/config';
+import { LOCALE_COOKIE, defaultLocale } from '../../../../i18n/config';
 import { getHelpSections } from '../../../../../lib/help/content';
 import HelpSidebar from '../../../../../components/help/HelpSidebar';
 
@@ -12,7 +12,7 @@ export default async function HelpLayout({
 }) {
   const { slug } = await params;
   const cookieStore = await cookies();
-  const locale = cookieStore.get(LOCALE_COOKIE)?.value || 'en';
+  const locale = cookieStore.get(LOCALE_COOKIE)?.value || defaultLocale;
   const sections = getHelpSections(locale);
 
   return (

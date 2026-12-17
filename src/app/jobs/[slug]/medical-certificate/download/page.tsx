@@ -1,12 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { createClient } from '@supabase/supabase-js';
+
 import { useLocale } from 'i18n/LocaleProvider';
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import { Download, Search, Calendar, FileText, AlertCircle, CheckCircle, User, Clock } from 'lucide-react';
 import { safeErrorInfo } from '../../../../../../lib/logSafe';
+import { supabase } from '../../../../../../lib/supabaseClient';
 
 // Define the type for one row of medical_certificates
 interface MedicalCertificate {
@@ -18,11 +19,6 @@ interface MedicalCertificate {
   treated: boolean;
   certificate_file: string | null;
 }
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 export default function CertificateDownloadPage() {
   const { t } = useLocale();

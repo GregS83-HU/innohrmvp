@@ -163,7 +163,7 @@ const HRDashboard = () => {
             {t('dashboard.auth.description')}
           </p>
           <button
-            onClick={() => window.location.href = '/login'}
+            onClick={() => { window.location.href = window.location.pathname.replace(/\/happiness-dashboard.*$/, '') || '/'; }}
             className="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-lg hover:bg-brand-700 transition-colors mx-auto"
           >
             <LogIn className="w-4 h-4" />

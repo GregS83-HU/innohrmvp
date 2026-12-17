@@ -2,12 +2,8 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { Search, X, ChevronDown } from 'lucide-react'
-import { createClient } from '@supabase/supabase-js'
+import { supabase } from '../../lib/supabaseClient';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
 
 export interface CompanyUser {
   user_id: string
@@ -59,7 +55,8 @@ export function ManagerDropdown({ selectedManager, onSelect, companyId, t }: Man
           setManagers([])
           return
         }
-        setManagers(data)
+        // Only people who can run a hiring process: managers and admins.
+        setManagers((data as CompanyUser[]).filter(u => u.is_manager || u.is_admin || u.is_super_admin))
       } catch {
         setError(t('managerDropdown.errorLoading'))
         setManagers([])

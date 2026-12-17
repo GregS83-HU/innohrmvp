@@ -1,7 +1,7 @@
 // src/app/api/stats/[positionId]/route.ts
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { requireAuthenticatedUser, requireCompanyMember } from '../../../../../../lib/authz';
+import { requireAuthenticatedUser, requireRecruiter } from '../../../../../../lib/authz';
 import { safeErrorInfo } from '../../../../../../lib/logSafe';
 
 const supabase = createClient(
@@ -40,7 +40,7 @@ export async function GET(
     return NextResponse.json({ error: 'Position not found' }, { status: 404 })
   }
 
-  const authCheck = await requireCompanyMember(request, position.company_id)
+  const authCheck = await requireRecruiter(request, position.company_id)
   if (!authCheck.authorized) {
     return NextResponse.json({ error: authCheck.error }, { status: authCheck.status })
   }

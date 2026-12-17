@@ -1,6 +1,6 @@
 // TimeClockModal.tsx
 import { useState, useEffect, useCallback } from 'react';
-import { createClient } from '@supabase/supabase-js';
+
 import {
   Clock,
   X,
@@ -12,11 +12,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useLocale } from 'i18n/LocaleProvider';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { intlLocale } from 'i18n/config';
+import { supabase } from '../../lib/supabaseClient';
 
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const {
@@ -73,7 +70,7 @@ export default function TimeClockModal({
   userRole,
   onOpenManagerDashboard
 }: TimeClockModalProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [currentTime, setCurrentTime] = useState(new Date());
   const [clockedIn, setClockedIn] = useState(false);
   const [clockInTime, setClockInTime] = useState<Date | null>(null);
@@ -205,7 +202,7 @@ export default function TimeClockModal({
   };
 
   const formatTime = (date: Date) => {
-    return date.toLocaleTimeString('en-US', {
+    return date.toLocaleTimeString(intlLocale(locale), {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
@@ -276,7 +273,7 @@ export default function TimeClockModal({
                   {formatTime(currentTime)}
                 </div>
                 <p className="text-sm text-slate-600">
-                  {currentTime.toLocaleDateString('en-US', {
+                  {currentTime.toLocaleDateString(intlLocale(locale), {
                     weekday: 'long',
                     month: 'long',
                     day: 'numeric'

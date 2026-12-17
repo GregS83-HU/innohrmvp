@@ -4,7 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 import { consumeCredit } from "../../../../lib/credit";
 import { getPrompt, fillPromptVariables, PromptNotFoundError, PromptDatabaseError } from "../../../../lib/prompts";
 import { safeErrorInfo } from '../../../../lib/logSafe';
-import { requireCompanyMember } from '../../../../lib/authz';
+import { requireRecruiter } from '../../../../lib/authz';
+import { AI_MODEL_PRIMARY } from '../../../../lib/ai/models';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -33,7 +34,7 @@ async function analyseCvWithAi(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "openai/gpt-3.5-turbo",
+      model: AI_MODEL_PRIMARY,
       messages: [{ role: "user", content: prompt }],
       temperature: 0.1,
       max_tokens: 2000,
@@ -53,7 +54,7 @@ export async function GET(req: NextRequest) {
   const position_id_str = url.searchParams.get("position_id");
 
   // Caller and company come from the session, never from the query string.
-  const auth = await requireCompanyMember(req);
+  const auth = await requireRecruiter(req);
   if (!auth.authorized) {
     return Response.json({ error: auth.error }, { status: auth.status });
   }

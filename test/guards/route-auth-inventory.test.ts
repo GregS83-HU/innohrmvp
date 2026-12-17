@@ -10,7 +10,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const API_ROOT = join(__dirname, '../../src/app/api');
-const AUTHZ_CALL = /\brequire(SuperAdmin|ServiceSecret|AuthenticatedUser|CompanyMember|CompanyAdmin|SessionToken|Self|SelfOrCompanyAdminOf|SelfOrManagerOf|CompanyMemberSession|EmailToken)\s*(\(|<|;)/;
+const AUTHZ_CALL = /\brequire(SuperAdmin|ServiceSecret|AuthenticatedUser|CompanyMember|CompanyAdmin|SessionToken|Self|SelfOrCompanyAdminOf|SelfOrManagerOf|CompanyMemberSession|EmailToken|Recruiter|RecruiterSession)\s*(\(|<|;)/;
 
 /** Public by design - anonymous callers are the intended audience. */
 const PUBLIC_BY_DESIGN: Record<string, string> = {

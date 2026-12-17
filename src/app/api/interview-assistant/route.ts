@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getPrompts, fillPromptVariables, PromptNotFoundError, PromptDatabaseError } from '../../../../lib/prompts'
-import { requireCompanyMember } from '../../../../lib/authz'
+import { requireRecruiter } from '../../../../lib/authz'
 import { safeErrorInfo } from '../../../../lib/logSafe';
+import { AI_MODEL_PRIMARY } from '../../../../lib/ai/models';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Position not found' }, { status: 404 })
     }
 
-    const authCheck = await requireCompanyMember(req, positionForAuth.company_id)
+    const authCheck = await requireRecruiter(req, positionForAuth.company_id)
     if (!authCheck.authorized) {
       return NextResponse.json({ error: authCheck.error }, { status: authCheck.status })
     }
@@ -153,7 +154,7 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'openai/gpt-3.5-turbo',
+        model: AI_MODEL_PRIMARY,
         messages: [{ role: 'user', content: prompt }],
       }),
     })

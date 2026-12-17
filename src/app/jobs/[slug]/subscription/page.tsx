@@ -1,21 +1,20 @@
 'use client'
 
 import { useEffect, useState, useCallback } from "react"
-import { createClient } from '@supabase/supabase-js'
+
 import { useSession } from '@supabase/auth-helpers-react'
 import { useSearchParams } from 'next/navigation'
 import { v4 as uuidv4 } from 'uuid'
 import { Check, Zap, Phone, CreditCard, Loader2 } from 'lucide-react'
-import { loadStripe } from "@stripe/stripe-js"
+// "pure" = Stripe.js (and its __stripe_* cookies) only loads when a payment
+// actually starts, not on every visit to this page (see CookieConsent).
+import { loadStripe } from "@stripe/stripe-js/pure"
 import { useLocale } from '../../../../i18n/LocaleProvider'
 import { safeErrorInfo } from '../../../../../lib/logSafe';
 import { ASSISTED_ONBOARDING_FEE_HUF } from '../../../../config/onboarding';
 import { buttonClass, cardClass, eyebrowClass, iconTileClass, pageClass } from '../../../../../components/ui/styles';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-)
+import { supabase } from '../../../../../lib/supabaseClient';
+import { formatHuf } from '../../../../../lib/formatNumber';
 
 type Plan = {
   id: string
@@ -82,7 +81,6 @@ export default function ManageSubscription() {
   const [currentPlan, setCurrentPlan] = useState<string | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [isProcessingPayment, setIsProcessingPayment] = useState(false)
-  const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
   const [currentAICredits, setCurrentAICredits] = useState<number | null>(null)
   const [aiCreditPacks, setAICreditPacks] = useState<AICreditPack[]>([])
   const [includedAICredits, setIncludedAICredits] = useState<number>(0)
@@ -167,7 +165,7 @@ export default function ManageSubscription() {
 
       const data = await res.json()
       if (data.sessionId) {
-        const stripe = await stripePromise
+        const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
         if (!stripe) throw new Error("Stripe failed to load")
         await stripe.redirectToCheckout({ sessionId: data.sessionId })
       } else {
@@ -209,6 +207,20 @@ export default function ManageSubscription() {
 
       if (companyData?.forfait) setCurrentPlan(companyData.forfait)
       setCurrentAICredits(companyData?.used_ai_credits ?? 0)
+
+      // The plan's included allowance must be loaded on this path too: without
+      // it "remaining credits" was 0 - used (e.g. -1 after one CV analysis).
+      // No plan attached = Free, same fallback as lib/credit.ts.
+      const { data: forfaitData, error: forfaitErr } = await supabase
+        .from('forfait')
+        .select('included_ai_credits')
+        .eq('forfait_name', companyData?.forfait || 'Free')
+        .single()
+      if (forfaitErr || !forfaitData) {
+        addToast(t('subscription.errors.fetchPlanDetails'))
+      } else {
+        setIncludedAICredits(forfaitData.included_ai_credits ?? 0)
+      }
     } catch (err) {
       console.error('Error fetching company ID:', safeErrorInfo(err))
       addToast(t('subscription.errors.unexpectedCompany'))
@@ -381,7 +393,11 @@ const fetchCompanyDetails = useCallback(async (companyId: string) => {
           perSeatFeeHuf: forfait.per_seat_fee_huf ?? null,
           minEmployees: forfait.min_employees ?? null,
           maxEmployees: forfait.max_employees ?? null,
-          description: forfait.description || generateDescription(forfait),
+          // Some rows hold the literal text "null" (shown to customers as "null").
+          description:
+            forfait.description && forfait.description.trim().toLowerCase() !== 'null'
+              ? forfait.description
+              : generateDescription(forfait),
           features: generateFeatures(forfait),
           popular: index === 1,
           includedAICredits: forfait.included_ai_credits ?? 0,
@@ -448,7 +464,7 @@ const fetchCompanyDetails = useCallback(async (companyId: string) => {
 
       const data = await res.json()
       if (data.sessionId) {
-        const stripe = await stripePromise
+        const stripe = await loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!)
         if (!stripe) throw new Error("Stripe failed to load")
         await stripe.redirectToCheckout({ sessionId: data.sessionId })
       } else {
@@ -460,7 +476,7 @@ const fetchCompanyDetails = useCallback(async (companyId: string) => {
     }
   }
 
-  const formatPrice = (price: number) => price === 0 ? t('subscription.pricing.free') : price.toLocaleString()
+  const formatPrice = (price: number) => price === 0 ? t('subscription.pricing.free') : formatHuf(price)
 
   // Cached forfait amounts (base_fee_huf, per_seat_fee_huf) are always the
   // MONTHLY figures - annual pricing is 15% off the annualized monthly
@@ -569,10 +585,10 @@ const remainingAICredits = (includedAICredits ?? 0) - (currentAICredits ?? 0)
                       return (
                         <p className="text-sm text-slate-500 mt-1">
                           {t('subscription.current.costBreakdown', {
-                            base: plan.baseFeeHuf.toLocaleString(),
+                            base: formatHuf(plan.baseFeeHuf),
                             count: subscription.employeeCount,
-                            perSeat: plan.perSeatFeeHuf.toLocaleString(),
-                            total: total.toLocaleString(),
+                            perSeat: formatHuf(plan.perSeatFeeHuf),
+                            total: formatHuf(total),
                             interval: subscription.billingInterval === 'year' ? t('subscription.pricing.perYear') : t('subscription.pricing.perMonth'),
                           })}
                         </p>
@@ -634,7 +650,7 @@ const remainingAICredits = (includedAICredits ?? 0) - (currentAICredits ?? 0)
               <span className="text-sm">
                 <span className="font-medium text-slate-900 flex items-center gap-1.5">
                   <Phone className="w-4 h-4 text-slate-500" />
-                  {t('onboardingWizard.plan.assistedTitle', { fee: ASSISTED_ONBOARDING_FEE_HUF.toLocaleString() })}
+                  {t('onboardingWizard.plan.assistedTitle', { fee: formatHuf(ASSISTED_ONBOARDING_FEE_HUF) })}
                 </span>
                 <span className="text-slate-500 block mt-0.5">{t('onboardingWizard.plan.assistedBody')}</span>
               </span>

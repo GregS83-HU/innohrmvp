@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
+
 import {
   Ticket,
   ArrowLeft,
@@ -16,11 +16,7 @@ import {
 import { useLocale } from '../../../../../i18n/LocaleProvider';
 import { useModuleAccess } from '../../../../../../hooks/useModuleAccess';
 import LockedModuleNotice from '../../../../../../components/entitlements/LockedModuleNotice';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { supabase } from '../../../../../../lib/supabaseClient';
 
 interface AttachmentFile extends File {
   id: string;
@@ -71,7 +67,7 @@ export default function CreateTicketPage() {
         // Get current user
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) {
-          router.push(`/jobs/${companySlug}/login`);
+          router.push(`/jobs/${companySlug}`); // company home shows the login
           return;
         }
 

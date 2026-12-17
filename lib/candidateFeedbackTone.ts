@@ -37,5 +37,8 @@ export function buildCandidateFeedbackToneInstruction(tone: CandidateFeedbackTon
     'TONE OF "candidateFeedback":',
     TONE_GUIDANCE[tone],
     'This tone applies ONLY to the "candidateFeedback" field. Do not change the score, the "analysis" field, or the factual content of the assessment because of it. Keep the same language and JSON format as instructed above.',
+    // QA 2026-12-17: Hungarian feedback ended with an English "Best regards."
+    // and promised that HR would get in touch, which nobody had decided.
+    'Write the whole "candidateFeedback" in ONE language, including any greeting and sign-off (no English closing line in a Hungarian message). Do not sign it with a name, and do not promise any next step, contact, interview or timeline - the employer decides that separately.',
   ].join('\n');
 }

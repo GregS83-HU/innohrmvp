@@ -176,6 +176,19 @@
       return NextResponse.json({ error: `Webhook Error: ${msg}` }, { status: 400 })
     }
 
+    // Test-mode checkouts made from UAT or a laptop are delivered here too
+    // (the test-mode endpoint points at app.hrinno.hu). They carry the test
+    // database's company ids, so applying them to the production database
+    // would update whichever production company happens to have that id.
+    // Acknowledge and ignore them in production unless explicitly enabled.
+    if (
+      !event.livemode &&
+      process.env.VERCEL_ENV === "production" &&
+      process.env.STRIPE_ACCEPT_TEST_EVENTS !== "true"
+    ) {
+      return NextResponse.json({ received: true, ignored: "test-mode event in production" })
+    }
+
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -269,12 +282,20 @@
       if (event.type === "invoice.payment_succeeded") {
         const invoice = event.data.object as Stripe.Invoice & {
           subscription?: string | Stripe.Subscription | null
+          parent?: {
+            subscription_details?: { subscription?: string | Stripe.Subscription | null } | null
+          } | null
         }
 
+        // The webhook endpoint is on API version 2023-10-16, which sends
+        // invoice.subscription. From 2025-03 ("basil") Stripe moved it to
+        // invoice.parent.subscription_details.subscription. Read both, so
+        // upgrading the endpoint's version can't silently stop self-onboarding
+        // unlocks (this handler would otherwise return early below).
+        const rawSubscription =
+          invoice.subscription ?? invoice.parent?.subscription_details?.subscription ?? null
         const subscriptionId =
-          typeof invoice.subscription === "string"
-            ? invoice.subscription
-            : invoice.subscription?.id
+          typeof rawSubscription === "string" ? rawSubscription : rawSubscription?.id
         const customerId =
           typeof invoice.customer === "string"
             ? invoice.customer

@@ -1,14 +1,13 @@
 'use client'
 
-import { useState } from "react";
 import { SessionContextProvider } from "@supabase/auth-helpers-react";
-import { createPagesBrowserClient } from "@supabase/auth-helpers-nextjs";
+import { supabase } from "../../lib/supabaseClient";
 
+// Uses the shared browser client so useSupabaseClient() (header login) and
+// every page importing lib/supabaseClient share one session.
 export default function ClientProvider({ children }: { children: React.ReactNode }) {
-  const [supabaseClient] = useState(() => createPagesBrowserClient());
-
   return (
-    <SessionContextProvider supabaseClient={supabaseClient}>
+    <SessionContextProvider supabaseClient={supabase}>
       {children}
     </SessionContextProvider>
   );
