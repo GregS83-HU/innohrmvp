@@ -157,9 +157,19 @@ export type Quote =
       planName: string;
       employees: number;
       billingPeriod: BillingPeriod;
+      /** Amount charged per billing period (per month, or per year). */
       priceHuf: number;
-      /** Same plan's monthly price, so annual savings can be shown. */
-      monthlyEquivalentHuf: number;
+      /** What this works out to per month (annual price / 12 when annual). */
+      perMonthHuf: number;
+      /**
+       * Both billing options for the same plan and headcount, already
+       * computed, so an assistant never has to do the maths. null on Free.
+       */
+      billingOptions: {
+        monthly: { perMonthHuf: number; perYearHuf: number };
+        annual: { perYearHuf: number; perMonthHuf: number };
+        annualSavingsPerYearHuf: number;
+      } | null;
       formula: string;
       included: FeatureId[];
       notIncluded: FeatureId[];
@@ -220,6 +230,9 @@ export function quote(input: QuoteInput): Quote {
     planPriceHuf(b, employees, billingPeriod) <= planPriceHuf(a, employees, billingPeriod) ? b : a
   );
 
+  const monthly = planPriceHuf(best, employees, 'month');
+  const annual = planPriceHuf(best, employees, 'year');
+
   const notes: string[] = [];
   if (best.id === 'free') {
     notes.push('Free has no time limit and needs no card. Upgrade to Core or Growth at any time from inside the app.');
@@ -235,7 +248,15 @@ export function quote(input: QuoteInput): Quote {
     employees,
     billingPeriod,
     priceHuf: planPriceHuf(best, employees, billingPeriod),
-    monthlyEquivalentHuf: planPriceHuf(best, employees, 'month'),
+    perMonthHuf: billingPeriod === 'month' ? monthly : Math.round(annual / 12),
+    billingOptions:
+      best.baseFeeHuf === null
+        ? null
+        : {
+            monthly: { perMonthHuf: monthly, perYearHuf: monthly * 12 },
+            annual: { perYearHuf: annual, perMonthHuf: Math.round(annual / 12) },
+            annualSavingsPerYearHuf: monthly * 12 - annual,
+          },
     formula: formulaFor(best, billingPeriod),
     included: [...best.features],
     notIncluded: FEATURE_IDS.filter((f) => !best.features.includes(f)),

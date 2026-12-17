@@ -30,15 +30,28 @@ describe('quote(): plan choice and price by headcount', () => {
       const q = ok(n, 'month', ['absences']);
       expect(q.plan).toBe(plan);
       expect(q.priceHuf).toBe(monthly);
+      expect(q.perMonthHuf).toBe(monthly);
     });
     it(`${n} employees, annual -> ${plan} ${annual} HUF (15% off x12)`, () => {
       const q = ok(n, 'year', ['absences']);
       expect(q.plan).toBe(plan);
       expect(q.priceHuf).toBe(annual);
       expect(q.priceHuf).toBe(Math.round(monthly * 12 * 0.85));
-      expect(q.monthlyEquivalentHuf).toBe(monthly);
+      expect(q.perMonthHuf).toBe(Math.round(annual / 12));
+      expect(q.billingOptions).toEqual({
+        monthly: { perMonthHuf: monthly, perYearHuf: monthly * 12 },
+        annual: { perYearHuf: annual, perMonthHuf: Math.round(annual / 12) },
+        annualSavingsPerYearHuf: monthly * 12 - annual,
+      });
     });
   }
+
+  it('20 employees on Core annual: 459,000/year = 38,250/month, saves 81,000', () => {
+    const q = ok(20, 'year', ['absences']);
+    expect(q).toMatchObject({ plan: 'core', priceHuf: 459000, perMonthHuf: 38250 });
+    expect(q.billingOptions?.monthly.perMonthHuf).toBe(45000);
+    expect(q.billingOptions?.annualSavingsPerYearHuf).toBe(81000);
+  });
 
   it('no paid feature needed -> Free at 0 HUF for any headcount', () => {
     for (const n of [14, 15, 30, 31, 100, 101]) {
@@ -46,6 +59,8 @@ describe('quote(): plan choice and price by headcount', () => {
         const q = ok(n, p, ['recruitment']);
         expect(q.plan).toBe('free');
         expect(q.priceHuf).toBe(0);
+        expect(q.perMonthHuf).toBe(0);
+        expect(q.billingOptions).toBeNull();
       }
     }
   });
