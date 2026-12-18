@@ -12,9 +12,20 @@
 import { createClient } from '@supabase/supabase-js';
 import { track as vercelTrack } from '@vercel/analytics';
 
+// Anonymous insert-only client: it must never hold or manage a login. With
+// default options it became a second auth client on the same storage key
+// as lib/supabaseClient ("Multiple GoTrueClient instances" warning).
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'hrinno-funnel-anon',
+    },
+  }
 );
 
 const SESSION_STORAGE_KEY = 'hrinno_funnel_sid';

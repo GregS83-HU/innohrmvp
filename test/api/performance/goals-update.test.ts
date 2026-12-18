@@ -64,9 +64,7 @@ async function loadRoute(opts: { entitled?: boolean; matches?: boolean } = {}) {
       throw new Error(`unexpected table ${table}`);
     },
   };
-  vi.doMock('@supabase/ssr', () => ({ createServerClient: () => fakeSupabase }));
   vi.doMock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase }));
-  vi.doMock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }) }));
 
   return import(ROUTE_PATH);
 }

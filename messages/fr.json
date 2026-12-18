@@ -1844,7 +1844,8 @@
     "error": {
       "missingPositionId": "L'identifiant du poste est manquant.",
       "loadingError": "Erreur lors du chargement des statistiques.",
-      "loginRequired": "Connectez-vous en tant qu'administrateur ou manager de cette entreprise pour voir les statistiques."
+      "loginRequired": "Connectez-vous en tant qu'administrateur ou manager de cette entreprise pour voir les statistiques.",
+      "recruitersOnly": "Seuls les recruteurs de l'entreprise (administrateurs et managers) peuvent voir les candidats."
     },
     "noCandidates": "Aucun candidat pour ce poste."
   },

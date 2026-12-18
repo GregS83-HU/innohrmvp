@@ -1,7 +1,7 @@
 // app/jobs/[slug]/performance/team/page.tsx
 'use client'
 
-import { useSession } from '@supabase/auth-helpers-react'
+import { useSessionContext } from '@supabase/auth-helpers-react'
 import { useRouter, useParams } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Users, AlertTriangle, Target, TrendingUp } from 'lucide-react'
@@ -48,7 +48,7 @@ interface EmployeeStats {
 export default function ManagerDashboard() {
   const { t } = useLocale()
   const router = useRouter()
-  const session = useSession()
+  const { session, isLoading: sessionLoading } = useSessionContext()
   const params = useParams()
   const companySlug = params.slug as string
 
@@ -94,6 +94,9 @@ export default function ManagerDashboard() {
   }, [session])
 
   useEffect(() => {
+    // Wait for the stored session to load: redirecting on the first
+    // render (session still null) bounced signed-in users away.
+    if (sessionLoading) return
     if (!session) {
       router.push('/')
       return
@@ -101,7 +104,7 @@ export default function ManagerDashboard() {
 
     fetchTeamGoals()
     fetchWeekStart()
-  }, [session, router, fetchTeamGoals])
+  }, [session, sessionLoading, router, fetchTeamGoals])
 
   // Derived from goals + weekStart (not computed once at fetch time): the
   // week start loads in a separate request, and computing stats before it

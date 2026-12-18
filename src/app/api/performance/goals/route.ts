@@ -1,7 +1,6 @@
 // app/api/performance/goals/route.ts
 import { NextResponse } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { createClient } from '@supabase/supabase-js'
 import { requireSelf } from '../../../../../lib/authz';
 import { safeErrorInfo } from '../../../../../lib/logSafe';
 
@@ -23,28 +22,14 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: authCheck.error }, { status: authCheck.status })
     }
 
-    const cookieStore = await cookies()
-    
-    // Use service role to bypass RLS for server-side operations
-    const supabase = createServerClient(
+    // Service-role client with no cookie storage: building a cookie-backed
+    // @supabase/ssr client here made it read the browser's auth-helpers
+    // session cookie, reject its format and send it back deleted, which
+    // signed the user out on every performance page load.
+    const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll()
-          },
-          setAll(cookiesToSet) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              )
-            } catch {
-              // Ignore if called from Server Component
-            }
-          },
-        },
-      }
+      { auth: { persistSession: false, autoRefreshToken: false } }
     )
     
     if (view === 'manager') {

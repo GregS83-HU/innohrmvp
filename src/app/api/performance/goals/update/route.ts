@@ -1,7 +1,6 @@
 // app/api/performance/goals/update/route.ts
 import { NextResponse } from 'next/server';
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
+import { createClient } from '@supabase/supabase-js'
 import { hasFeatureAccess, entitlementErrorBody, resolveCompanyIdForUser } from '../../../../../../lib/entitlements';
 import { ownerOrManagerRowFilter, requireSelfOrManagerOf, requireSelf } from '../../../../../../lib/authz';
 
@@ -43,28 +42,15 @@ export async function PATCH(request: Request) {
       return NextResponse.json(entitlementErrorBody('performance.use', entitlement), { status: 403 });
     }
 
-    const cookieStore = await cookies();
-
-    const supabase = createServerClient(
+    // Service-role client with no cookie storage: building a cookie-backed
+    // @supabase/ssr client here made it read the browser's auth-helpers
+    // session cookie, reject its format and send it back deleted, which
+    // signed the user out on every performance page load.
+    const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              );
-            } catch {
-              // Ignore if called from Server Component
-            }
-          },
-        },
-      }
-    );
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    )
 
     // Build update object with explicit type
     const updates: GoalUpdatePayload = { updated_at: new Date().toISOString() };
@@ -128,28 +114,15 @@ export async function DELETE(request: Request) {
       return NextResponse.json(entitlementErrorBody('performance.use', entitlement), { status: 403 });
     }
 
-    const cookieStore = await cookies();
-
-    const supabase = createServerClient(
+    // Service-role client with no cookie storage: building a cookie-backed
+    // @supabase/ssr client here made it read the browser's auth-helpers
+    // session cookie, reject its format and send it back deleted, which
+    // signed the user out on every performance page load.
+    const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              );
-            } catch {
-              // Ignore if called from Server Component
-            }
-          },
-        },
-      }
-    );
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    )
 
     // Delete goal (verify ownership first)
     const { error: deleteError } = await supabase

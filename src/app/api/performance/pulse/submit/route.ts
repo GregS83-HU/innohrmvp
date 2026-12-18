@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { createClient } from '@supabase/supabase-js'
 import { hasFeatureAccess, entitlementErrorBody, resolveCompanyIdForUser } from '../../../../../../lib/entitlements'
 import { requireSelfOrManagerOf } from '../../../../../../lib/authz'
 import { safeErrorInfo } from '../../../../../../lib/logSafe';
@@ -39,23 +38,14 @@ export async function POST(request: Request) {
       return NextResponse.json(entitlementErrorBody('performance.use', entitlement), { status: 403 })
     }
 
-    // --- Supabase server client with cookies ---
-    const cookieStore = await cookies()
-    const supabase = createServerClient(
+    // Service-role client with no cookie storage: building a cookie-backed
+    // @supabase/ssr client here made it read the browser's auth-helpers
+    // session cookie, reject its format and send it back deleted, which
+    // signed the user out on every performance page load.
+    const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
-      {
-        cookies: {
-          getAll: () => cookieStore.getAll(),
-          setAll: (cookiesToSet) => {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              )
-            } catch {}
-          },
-        },
-      }
+      { auth: { persistSession: false, autoRefreshToken: false } }
     )
 
     // --- Get current week start ---

@@ -1842,7 +1842,8 @@
     "error": {
       "missingPositionId": "Position identifier is missing.",
       "loadingError": "Error loading the statistics.",
-      "loginRequired": "Please log in as an admin or manager of this company to see the statistics."
+      "loginRequired": "Please log in as an admin or manager of this company to see the statistics.",
+      "recruitersOnly": "Only the company's recruiters (admins and managers) can see candidates."
     },
     "noCandidates": "No candidates for this position."
   },

@@ -1,7 +1,7 @@
 'use client';
 
 import ManagerTimeClockDashboard from '../../../../../../components/timeclock/ManagerTimeClockDashboard';
-import { useSession } from '@supabase/auth-helpers-react';
+import { useSessionContext } from '@supabase/auth-helpers-react';
 import { useLocale } from 'i18n/LocaleProvider';
 import { useParams } from 'next/navigation';
 import { useModuleAccess } from '../../../../../../hooks/useModuleAccess';
@@ -9,12 +9,12 @@ import LockedModuleNotice from '../../../../../../components/entitlements/Locked
 
 export default function Page() {
   const { t } = useLocale();
-  const session = useSession();
+  const { session, isLoading: sessionLoading } = useSessionContext();
   const params = useParams();
   const slug = params.slug as string;
   const moduleAccess = useModuleAccess(session?.user?.id);
 
-  if (session === undefined || moduleAccess.loading) {
+  if (sessionLoading || moduleAccess.loading) {
     // session is still loading
     return (
       <div className="min-h-screen flex items-center justify-center">

@@ -39,9 +39,7 @@ async function loadRoute() {
     },
     rpc: () => Promise.resolve({ data: '2026-01-01', error: null }),
   };
-  vi.doMock('@supabase/ssr', () => ({ createServerClient: () => fakeSupabase }));
   vi.doMock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase }));
-  vi.doMock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }) }));
   return import(ROUTE_PATH);
 }
 

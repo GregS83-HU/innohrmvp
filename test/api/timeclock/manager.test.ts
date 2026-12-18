@@ -10,7 +10,7 @@ const ADMIN_USER_ID = 'admin-uuid';
 const MANAGER_COMPANY_ID = 100;
 const OTHER_COMPANY_ID = 200;
 
-async function loadRoute(opts: { entitled?: boolean; adminCompanyId?: number } = {}) {
+async function loadRoute(opts: { entitled?: boolean; adminCompanyId?: number; team?: string[] } = {}) {
   vi.resetModules();
   const entitled = opts.entitled ?? true;
   const adminCompanyId = opts.adminCompanyId ?? MANAGER_COMPANY_ID;
@@ -45,6 +45,18 @@ async function loadRoute(opts: { entitled?: boolean; adminCompanyId?: number } =
       if (table === 'company_to_users')
         return {
           select: () => ({
+            // Team company check: the manager and member-1 are in company 100,
+            // outsider-1 only in company 200.
+            in: async (_c: string, ids: string[]) => ({
+              data: ids.flatMap((id) =>
+                id === MANAGER_USER_ID || id === 'member-1'
+                  ? [{ user_id: id, company_id: MANAGER_COMPANY_ID }]
+                  : id === 'outsider-1'
+                    ? [{ user_id: id, company_id: OTHER_COMPANY_ID }]
+                    : []
+              ),
+              error: null,
+            }),
             eq: (_c: string, id: string) => ({
               single: async () =>
                 id === ADMIN_USER_ID
@@ -57,11 +69,18 @@ async function loadRoute(opts: { entitled?: boolean; adminCompanyId?: number } =
         return {
           select: () => ({
             eq: () => ({ single: async () => ({ data: { user_id: MANAGER_USER_ID }, error: null }) }),
+            in: () => ({
+              gte: () => ({
+                lte: async () => ({ data: [], error: null }),
+                not: async () => ({ data: [], error: null }),
+              }),
+            }),
           }),
         };
       throw new Error(`unexpected table ${table}`);
     },
-    rpc: (_fn: string, _args: unknown) => Promise.resolve({ data: [], error: null }),
+    rpc: (_fn: string, _args: unknown) =>
+      Promise.resolve({ data: (opts.team ?? []).map((user_id) => ({ user_id, first_name: user_id, last_name: '' })), error: null }),
   };
   vi.doMock('@supabase/supabase-js', () => ({ createClient: () => fakeSupabase, SupabaseClient: class {} }));
   return import(ROUTE_PATH);
@@ -96,6 +115,14 @@ describe('GET /api/timeclock/manager', () => {
     const { GET } = await loadRoute({ adminCompanyId: MANAGER_COMPANY_ID });
     const res = await GET(getReq('admin-token', MANAGER_USER_ID));
     expect(res.status).toBe(200);
+  });
+
+  it('lists only team members who share a company with the manager', async () => {
+    const { GET } = await loadRoute({ team: ['member-1', 'outsider-1'] });
+    const res = await GET(getReq('manager-token', MANAGER_USER_ID));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.teamMembers.map((m: { user_id: string }) => m.user_id)).toEqual(['member-1']);
   });
 
   it("rejects an admin of a different company (cross-tenant attempt)", async () => {
