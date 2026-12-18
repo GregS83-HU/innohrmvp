@@ -135,7 +135,7 @@ export default function HomePage() {
     .filter((g) => g.items.length > 0);
 
   return (
-    <div className={`${pageClass} -mx-8 -my-8 px-4`}>
+    <div className={`${pageClass} -mx-4 -my-4 sm:-mx-8 sm:-my-8 px-4`}>
 
       {/* Demo Disclaimer Modal */}
       {showDemoDisclaimer && (

@@ -2,7 +2,7 @@
 
 ## Status
 
-Step 1 fixes (the five P1 screens, 16 px form fields on phones, tighter page padding on phones) were made on 2026-12-18 on branch `fix/mobile-step1-2026-12-18`. The automated phone-width check from Step 1 is not done yet: it needs a headless browser test tool (Playwright), which the project does not have.
+Step 1 fixes (the five P1 screens, 16 px form fields on phones, tighter page padding on phones) were made on 2026-12-18 on branch `fix/mobile-step1-2026-12-18`. The automated phone-width check was added the same day (`npm run test:mobile`, Playwright): it opens the public pages and 15 signed-in pages at 375 px and fails if any visible content runs past the screen edge. Its first run caught a regression from the padding change (Home was 16 px too wide on each side), fixed before release.
 
 ## Verdict
 
