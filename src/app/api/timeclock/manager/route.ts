@@ -65,8 +65,30 @@ async function getTeamMembers(managerId: string): Promise<TeamMember[]> {
   }
 
   // Ensure data is an array
-  if (!data) return [];
-  return Array.isArray(data) ? data : [];
+  if (!data || !Array.isArray(data)) return [];
+  const members = data as TeamMember[];
+  if (members.length === 0) return [];
+
+  // A profile's manager_id can point at a manager in another company (seen
+  // in production: an internal test user listed in the demo manager's team).
+  // Only show people who share a company with the manager.
+  const { data: memberships, error: membershipError } = await supabase
+    .from('company_to_users')
+    .select('user_id, company_id')
+    .in('user_id', [managerId, ...members.map((m) => m.user_id)]);
+  if (membershipError || !memberships) {
+    console.error('Error checking team companies:', safeErrorInfo(membershipError));
+    return [];
+  }
+  const managerCompanies = new Set(
+    memberships.filter((m) => m.user_id === managerId).map((m) => String(m.company_id))
+  );
+  const sameCompany = new Set(
+    memberships
+      .filter((m) => m.user_id !== managerId && managerCompanies.has(String(m.company_id)))
+      .map((m) => m.user_id)
+  );
+  return members.filter((m) => sameCompany.has(m.user_id));
 }
 
 // -------------------
