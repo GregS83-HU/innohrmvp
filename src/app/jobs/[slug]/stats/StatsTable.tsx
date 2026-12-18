@@ -840,13 +840,14 @@ export default function TrelloBoard({ rows: initialRows, positionName }: { rows:
           <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 w-full">
             <div className="flex flex-col items-center gap-6">
               <div className="flex items-center gap-4">
-                <Workflow className="w-8 h-8 sm:w-10 sm:h-10 text-brand-600 flex-shrink-0" />
-                <div className="text-center">
+                <Workflow className="hidden sm:block w-10 h-10 text-brand-600 flex-shrink-0" />
+                <div className="text-center min-w-0">
                   <h1 className="text-xl sm:text-xl lg:text-2xl font-bold text-slate-800">{t('trelloBoard.header.title')}</h1>
                   {positionName && (
-                    <p className="text-4xl sm:text-3xl lg:text-4xl font-bold text-brand-700 mt-1">{positionName}</p>
+                    <p className="text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-700 mt-1 break-words">{positionName}</p>
                   )}
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1">{t('trelloBoard.header.subtitle')}</p>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-1 [@media(pointer:coarse)]:hidden">{t('trelloBoard.header.subtitle')}</p>
+                  <p className="hidden [@media(pointer:coarse)]:block text-xs sm:text-sm text-slate-600 mt-1">{t('trelloBoard.header.subtitleTouch')}</p>
                 </div>
               </div>
 

@@ -703,7 +703,7 @@ export default function CompanyUsersPage() {
                                 {updateSuccess === user.user_id ? (
                                   <Check className="w-3 h-3 text-green-500" />
                                 ) : (
-                                  <Edit3 className="w-3 h-3 opacity-0 group-hover/manager:opacity-100 transition-opacity" />
+                                  <Edit3 className="w-3 h-3 opacity-0 group-hover/manager:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity" />
                                 )}
                               </button>
                             ) : (
@@ -755,7 +755,7 @@ export default function CompanyUsersPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <h3 className="font-semibold text-slate-900 truncate">
                             {user.first_name} {user.last_name}
                             {!user.is_active && (
@@ -767,7 +767,7 @@ export default function CompanyUsersPage() {
                             <span className="truncate">{user.email}</span>
                           </div>
                         </div>
-                        {getRoleBadge(user)}
+                        <div className="shrink-0">{getRoleBadge(user)}</div>
                       </div>
                     </div>
                   </div>

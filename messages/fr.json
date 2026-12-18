@@ -750,6 +750,7 @@
     "header": {
       "title": "Traitement du Recrutement",
       "subtitle": "Gérez vos candidats en faisant glisser les cartes entre les étapes. Maintenez Ctrl/Cmd + clic pour sélectionner plusieurs.",
+      "subtitleTouch": "Gérez vos candidats : appuyez longuement sur une carte, puis faites-la glisser vers une autre étape.",
       "loading": "Chargement du tableau..."
     },
     "stats": {

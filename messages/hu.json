@@ -750,6 +750,7 @@
     "header": {
       "title": "Toborzási folyamat",
       "subtitle": "Kezeld a jelölteket a kártyák lépéseken való áthúzásával. Több kijelöléshez tartsd lenyomva a Ctrl/Cmd billentyűt és kattints.",
+      "subtitleTouch": "Kezeld a jelölteket: tartsd lenyomva a kártyát, majd húzd egy másik lépésbe.",
       "loading": "Tábla betöltése..."
     },
     "stats": {

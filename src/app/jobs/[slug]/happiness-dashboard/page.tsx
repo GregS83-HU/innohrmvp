@@ -227,10 +227,10 @@ const HRDashboard = () => {
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
-                <Heart className="w-8 h-8 text-red-500" />
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center gap-3">
+                <Heart className="w-6 h-6 sm:w-8 sm:h-8 text-red-500 shrink-0" />
                 {t('dashboard.title')}
               </h1>
               <p className="text-slate-600 mt-1">
@@ -244,7 +244,7 @@ const HRDashboard = () => {
               )}
             </div>
             
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
               {/* Period Filter */}
               <div className="relative">
                 <button
@@ -257,7 +257,7 @@ const HRDashboard = () => {
                 </button>
                 
                 {isFilterOpen && (
-                  <div className="absolute top-full mt-2 right-0 bg-white rounded-lg shadow-lg border border-slate-200 z-10">
+                  <div className="absolute top-full mt-2 left-0 sm:left-auto sm:right-0 bg-white rounded-lg shadow-lg border border-slate-200 z-10">
                     {['7', '30', '90', '365'].map(period => (
                       <button
                         key={period}
