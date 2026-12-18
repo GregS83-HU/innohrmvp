@@ -1468,7 +1468,8 @@
           "needsPulse": "Frissítés szükséges",
           "pending": "Függőben"
         },
-        "viewGoalsButton": "Célok megtekintése"
+        "viewGoalsButton": "Célok megtekintése",
+        "noGoals": "Még nincs célja"
       }
     },
     "redFlags": {

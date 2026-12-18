@@ -1466,7 +1466,8 @@
           "needsPulse": "Needs Pulse",
           "pending": "Pending"
         },
-        "viewGoalsButton": "View Goals"
+        "viewGoalsButton": "View Goals",
+        "noGoals": "No goals yet"
       }
     },
     "redFlags": {
