@@ -810,6 +810,13 @@
       "updateStepError": "Erreur lors de la mise à jour de l'étape",
       "updateCommentError": "Erreur lors de la mise à jour du commentaire",
       "fetchDataError": "Erreur lors de la récupération des données"
+    },
+    "stage": {
+      "rejected": "Refusé",
+      "round1Interview": "Entretien 1er tour",
+      "technicalTest": "Test technique/linguistique",
+      "teamFitInterview": "Entretien d'adéquation à l'équipe",
+      "sendingOffer": "Envoi de l'offre"
     }
   },
   "medicalCertificates": {
@@ -1961,7 +1968,8 @@
       "packDescription": "Parfait pour générer des résultats ou insights supplémentaires.",
       "buyButton": "Acheter {{count}} Crédits"
     },
-    "plansTitle": "Formules"
+    "plansTitle": "Formules",
+    "demoNotice": "Dans la démo, vous pouvez consulter les offres et les prix, mais l'abonnement, l'achat de crédits et la gestion de la facturation sont désactivés."
   },
   "companyUsers": {
     "header": {

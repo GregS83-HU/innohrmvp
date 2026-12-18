@@ -9,8 +9,12 @@ const VICTIM_COMPANY_ID = 999;
 let portalCreateMock: ReturnType<typeof vi.fn>;
 let companyLookupTarget: number | undefined;
 
+// Set to true to make the caller's company the public demo company.
+let demoCompany = false;
+
 async function loadRoute() {
   vi.resetModules();
+  vi.doMock('../../../lib/demoCompany', () => ({ DEMO_COMPANY_SLUG: 'demo', isDemoCompany: async () => demoCompany }));
   companyLookupTarget = undefined;
   portalCreateMock = vi.fn(async () => ({ id: 'ps_123', url: 'https://billing.stripe.com/session/xyz' }));
   vi.doMock('stripe', () => ({
@@ -72,5 +76,16 @@ describe('POST /api/stripe/create-portal-session', () => {
     const res = await POST(req('admin-token'));
     expect(res.status).toBe(200);
     expect(portalCreateMock).toHaveBeenCalledWith(expect.objectContaining({ customer: 'cus_abc' }));
+  });
+  it('refuses with 403 for the public demo company, which anyone can sign in to', async () => {
+    const { POST } = await loadRoute();
+    demoCompany = true;
+    try {
+      const res = await POST(req('admin-token'));
+      expect(res.status).toBe(403);
+      expect(portalCreateMock).not.toHaveBeenCalled();
+    } finally {
+      demoCompany = false;
+    }
   });
 });

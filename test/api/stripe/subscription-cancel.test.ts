@@ -11,8 +11,12 @@ let stripeCancelMock: ReturnType<typeof vi.fn>;
 let companyUpdateTarget: number | undefined;
 let companyLookupTarget: number | undefined;
 
+// Set to true to make the caller's company the public demo company.
+let demoCompany = false;
+
 async function loadRoute(opts: { hasSubscription?: boolean } = {}) {
   vi.resetModules();
+  vi.doMock('../../../lib/demoCompany', () => ({ DEMO_COMPANY_SLUG: 'demo', isDemoCompany: async () => demoCompany }));
   const hasSubscription = opts.hasSubscription ?? true;
   companyUpdateTarget = undefined;
   companyLookupTarget = undefined;
@@ -123,5 +127,16 @@ describe('POST /api/stripe/subscription-cancel', () => {
     const res = await POST(req('admin-token'));
     expect(res.status).toBe(404);
     expect(stripeCancelMock).not.toHaveBeenCalled();
+  });
+  it('refuses with 403 for the public demo company, which anyone can sign in to', async () => {
+    const { POST } = await loadRoute();
+    demoCompany = true;
+    try {
+      const res = await POST(req('admin-token'));
+      expect(res.status).toBe(403);
+      expect(stripeCancelMock).not.toHaveBeenCalled();
+    } finally {
+      demoCompany = false;
+    }
   });
 });

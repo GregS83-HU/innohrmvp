@@ -35,15 +35,21 @@ const DEFAULT_STATE: ModuleAccessState = {
  */
 export function useModuleAccess(userId: string | null | undefined): ModuleAccessState {
   const [state, setState] = useState<ModuleAccessState>(DEFAULT_STATE);
+  // Which user the current state was loaded for. Right after the user signs
+  // in, the first render still holds the signed-out state (loading: false);
+  // treating that as loading stops pages from showing a partial set of tiles.
+  const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (!userId) {
       setState({ ...DEFAULT_STATE, loading: false });
+      setLoadedFor(userId);
       return;
     }
 
     let cancelled = false;
     setState((s) => ({ ...s, loading: true }));
+    setLoadedFor(userId);
 
     supabase.auth
       .getSession()
@@ -83,5 +89,6 @@ export function useModuleAccess(userId: string | null | undefined): ModuleAccess
     };
   }, [userId]);
 
+  if (userId && loadedFor !== userId) return { ...state, loading: true };
   return state;
 }

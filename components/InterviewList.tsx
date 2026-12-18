@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import { stepLabel } from '../lib/recruitmentStepLabel'
 import { useSession } from '@supabase/auth-helpers-react'
 import { useLocale } from 'i18n/LocaleProvider'
 import { Calendar, MapPin, PlusCircle, Trash, Eye, MessageSquare } from 'lucide-react'
@@ -208,7 +209,7 @@ export default function InterviewList({
               
               {/* Step Badge */}
               <span className="ml-2 px-2 py-0.5 bg-brand-100 text-brand-700 text-xs font-medium rounded-full">
-                {intv.recruitment_steps?.step_name || t('interviewList.stepUnassigned')}
+                {intv.recruitment_steps?.step_name ? stepLabel(intv.recruitment_steps.step_name, t) : t('interviewList.stepUnassigned')}
               </span>
             </div>
             {intv.location && (
@@ -414,7 +415,7 @@ function InterviewSummaryModal({
             {new Date(interview.interview_datetime).toLocaleString()}
             {interview.recruitment_steps?.step_name && (
               <span className="ml-2 px-2 py-0.5 bg-brand-100 text-brand-700 text-xs font-medium rounded-full">
-                {interview.recruitment_steps.step_name}
+                {stepLabel(interview.recruitment_steps.step_name, t)}
               </span>
             )}
           </div>

@@ -808,6 +808,13 @@
       "updateStepError": "Error updating step",
       "updateCommentError": "Error updating comment",
       "fetchDataError": "Error fetching data"
+    },
+    "stage": {
+      "rejected": "Rejected",
+      "round1Interview": "Round 1 Interview",
+      "technicalTest": "Technical/Language Test",
+      "teamFitInterview": "Team Fit Interview",
+      "sendingOffer": "Sending Offer"
     }
   },
   "medicalCertificates": {
@@ -1959,7 +1966,8 @@
       "packDescription": "Perfect for generating extra results or insights.",
       "buyButton": "Buy {{count}} Credits"
     },
-    "plansTitle": "Plans"
+    "plansTitle": "Plans",
+    "demoNotice": "In the demo you can browse plans and prices, but subscribing, buying credits and managing billing are turned off."
   },
   "companyUsers": {
     "header": {

@@ -231,7 +231,15 @@ export default function HomePage() {
           </div>
         )}
 
-        {user && groupedCards.length > 0 && (
+        {user && moduleAccess.loading && (
+          <div className="w-full max-w-5xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-busy="true">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className={`${cardClass} h-[72px] animate-pulse bg-slate-100/70`} />
+            ))}
+          </div>
+        )}
+
+        {user && !moduleAccess.loading && groupedCards.length > 0 && (
           <div className="w-full max-w-5xl space-y-8">
             {groupedCards.map(({ group, items }) => (
               <section key={group} aria-labelledby={`dashboard-group-${group}`}>
