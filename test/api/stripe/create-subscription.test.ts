@@ -13,8 +13,12 @@ let checkoutCreate: ReturnType<typeof vi.fn>;
 let customerCreate: ReturnType<typeof vi.fn>;
 let client: ReturnType<typeof createSupabaseMock>;
 
+// Set to true to make the caller's company the public demo company.
+let demoCompany = false;
+
 async function loadRoute(opts: { employees?: number; company?: Record<string, unknown> } = {}) {
   vi.resetModules();
+  vi.doMock('../../../lib/demoCompany', () => ({ DEMO_COMPANY_SLUG: 'demo', isDemoCompany: async () => demoCompany }));
   checkoutCreate = vi.fn(async () => ({ id: 'cs_123' }));
   customerCreate = vi.fn(async () => ({ id: 'cus_new' }));
   vi.doMock('../../../lib/stripe/client', () => ({
@@ -147,5 +151,16 @@ describe('POST /api/stripe/create-subscription', () => {
     const update = client.calls.find((c) => c.table === 'company' && c.method === 'update');
     expect(update?.payload).toEqual({ stripe_customer_id: 'cus_new' });
     expect(update?.filters['id']).toBe(COMPANY_A);
+  });
+  it('refuses with 403 for the public demo company, which anyone can sign in to', async () => {
+    const { POST } = await loadRoute({ employees: 12 });
+    demoCompany = true;
+    try {
+      const res = await POST(req('admin'));
+      expect(res.status).toBe(403);
+      expect(checkoutCreate).not.toHaveBeenCalled();
+    } finally {
+      demoCompany = false;
+    }
   });
 });

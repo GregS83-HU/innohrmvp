@@ -810,6 +810,13 @@
       "updateStepError": "Hiba a lépés frissítésekor",
       "updateCommentError": "Hiba a megjegyzés frissítésekor",
       "fetchDataError": "Hiba az adatok lekérésekor"
+    },
+    "stage": {
+      "rejected": "Elutasítva",
+      "round1Interview": "1. interjúkör",
+      "technicalTest": "Szakmai/nyelvi teszt",
+      "teamFitInterview": "Csapatillesztési interjú",
+      "sendingOffer": "Ajánlat küldése"
     }
   },
   "medicalCertificates": {
@@ -1534,19 +1541,19 @@
     "header": {
       "title": "Munkaidő-nyilvántartás",
       "tabs": {
-        "clockInOut": "Be- és kijelentkezés",
+        "clockInOut": "Munkakezdés és -befejezés",
         "history": "Előzmények"
       }
     },
     "clock": {
       "shift": "Műszak: {{start}} - {{end}}",
-      "clockInButton": "Bejelentkezés",
-      "clockOutButton": "Kijelentkezés",
-      "clockingIn": "Bejelentkezés folyamatban...",
-      "clockingOut": "Kijelentkezés folyamatban...",
+      "clockInButton": "Munkakezdés",
+      "clockOutButton": "Munka befejezése",
+      "clockingIn": "Munkakezdés rögzítése...",
+      "clockingOut": "Munka befejezésének rögzítése...",
       "activeSession": {
         "title": "Aktív műszak",
-        "clockedInAt": "Bejelentkezve ekkor: {{time}}",
+        "clockedInAt": "Munkakezdés ideje: {{time}}",
         "timeWorked": "Ledolgozott idő"
       },
       "weeklySummary": {
@@ -1560,7 +1567,7 @@
       "title": "Legutóbbi bejegyzések",
       "noEntries": {
         "title": "Még nincs időbejegyzés",
-        "description": "Kezdje az órák rögzítését bejelentkezéssel"
+        "description": "Kezdje az órák rögzítését a Munkakezdés gombbal"
       },
       "entry": {
         "in": "Be: {{time}}",
@@ -1575,10 +1582,10 @@
       }
     },
     "messages": {
-      "clockInSuccess": "Sikeres bejelentkezés! ✓",
-      "clockOutSuccess": "Sikeres kijelentkezés! ✓",
-      "clockInFailed": "A bejelentkezés nem sikerült",
-      "clockOutFailed": "A kijelentkezés nem sikerült",
+      "clockInSuccess": "Munkakezdés rögzítve! ✓",
+      "clockOutSuccess": "Munka befejezése rögzítve! ✓",
+      "clockInFailed": "A munkakezdés rögzítése nem sikerült",
+      "clockOutFailed": "A munka befejezésének rögzítése nem sikerült",
       "loadStatusFailed": "Nem sikerült betölteni az állapotot",
       "loadHistoryFailed": "Nem sikerült betölteni az előzményeket",
       "userNotFound": "Felhasználó nem található",
@@ -1616,8 +1623,8 @@
         "title": "Nem találhatók csapattagok",
         "description": "Az alkalmazottak itt fognak megjelenni, ha hozzád lesznek rendelve vezetőként."
       },
-      "clockIn": "Bejelentkezés: {{time}}",
-      "clockOut": "Kijelentkezés: {{time}}",
+      "clockIn": "Munkakezdés: {{time}}",
+      "clockOut": "Befejezés: {{time}}",
       "thisWeek": "Ezen a héten",
       "hours": "{{hours}} óra",
       "status": {
@@ -1655,10 +1662,10 @@
       "title": "Munkaidő-nyilvántartás"
     },
     "clock": {
-      "clockInButton": "Bejelentkezés",
-      "clockOutButton": "Kijelentkezés",
-      "clockingIn": "Bejelentkezés folyamatban...",
-      "clockingOut": "Kijelentkezés folyamatban...",
+      "clockInButton": "Munkakezdés",
+      "clockOutButton": "Munka befejezése",
+      "clockingIn": "Munkakezdés rögzítése...",
+      "clockingOut": "Munka befejezésének rögzítése...",
       "activeSession": {
         "title": "Aktív műszak",
         "since": "Ettől az időponttól: {{time}}",
@@ -1676,10 +1683,10 @@
       "viewFullHistory": "Teljes előzmények megtekintése →"
     },
     "messages": {
-      "clockInSuccess": "Sikeres bejelentkezés!",
-      "clockOutSuccess": "Sikeres kijelentkezés!",
-      "clockInFailed": "A bejelentkezés nem sikerült",
-      "clockOutFailed": "A kijelentkezés nem sikerült"
+      "clockInSuccess": "Munkakezdés rögzítve!",
+      "clockOutSuccess": "Munka befejezése rögzítve!",
+      "clockInFailed": "A munkakezdés rögzítése nem sikerült",
+      "clockOutFailed": "A munka befejezésének rögzítése nem sikerült"
     }
   },
   "confirmAnalysisModal": {
@@ -1961,7 +1968,8 @@
       "packDescription": "Tökéletes extra eredmények vagy elemzések generálásához.",
       "buyButton": "{{count}} kredit vásárlása"
     },
-    "plansTitle": "Csomagok"
+    "plansTitle": "Csomagok",
+    "demoNotice": "A demóban a csomagok és árak megtekinthetők, de előfizetni, kreditet vásárolni vagy a számlázást kezelni nem lehet."
   },
   "companyUsers": {
     "header": {

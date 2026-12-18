@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useState, useRef } from 'react'
+import { stepLabel } from '../../../../../lib/recruitmentStepLabel'
 import { useSearchParams, useRouter } from 'next/navigation'
 import InterviewList from '../../../../../components/InterviewList'
 import { useSession } from '@supabase/auth-helpers-react'
@@ -339,7 +340,7 @@ function Column({
     >
       <div className="flex justify-between items-center mb-3">
         <h2 className={`text-sm font-semibold ${titleColor} uppercase tracking-wide`}>
-          {columnName}
+          {stepLabel(columnName, t)}
         </h2>
         <div className="flex items-center gap-2">
           <span className={`${badgeBg} text-xs px-2 py-1 rounded-full font-medium`}>
@@ -765,7 +766,7 @@ export default function TrelloBoard({ rows: initialRows, positionName }: { rows:
     if (!stepId || stepId === '0') return t('trelloBoard.column.unassigned')
     const stepIdStr = String(stepId)
     const foundStep = steps.find(s => String(s.step_id) === stepIdStr)
-    return foundStep?.step_name ?? t('trelloBoard.column.unknown')
+    return foundStep ? stepLabel(foundStep.step_name, t) : t('trelloBoard.column.unknown')
   }
 
   const handleCandidateClick = (row: Row) => {

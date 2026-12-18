@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react"
 
 import { useSession } from '@supabase/auth-helpers-react'
-import { useSearchParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { v4 as uuidv4 } from 'uuid'
 import { Check, Zap, Phone, CreditCard, Loader2 } from 'lucide-react'
 // "pure" = Stripe.js (and its __stripe_* cookies) only loads when a payment
@@ -15,6 +15,7 @@ import { ASSISTED_ONBOARDING_FEE_HUF } from '../../../../config/onboarding';
 import { buttonClass, cardClass, eyebrowClass, iconTileClass, pageClass } from '../../../../../components/ui/styles';
 import { supabase } from '../../../../../lib/supabaseClient';
 import { formatHuf } from '../../../../../lib/formatNumber';
+import { DEMO_COMPANY_SLUG } from '../../../../../lib/demoCompany';
 
 type Plan = {
   id: string
@@ -72,6 +73,9 @@ interface AICreditPack {
 export default function ManageSubscription() {
   const session = useSession()
   const searchParams = useSearchParams()
+  const params = useParams()
+  // The public demo shows plans and prices but never starts a real billing action.
+  const isDemo = params?.slug === DEMO_COMPANY_SLUG
   const { t } = useLocale()
   const [subscription, setSubscription] = useState<Subscription | null>(null)
   const [plans, setPlans] = useState<Plan[]>([])
@@ -605,7 +609,9 @@ const remainingAICredits = (includedAICredits ?? 0) - (currentAICredits ?? 0)
               ) : (
                 <p className="text-slate-600">{t('subscription.noSubscription.message')}</p>
               )}
-              {subscription?.hasStripeSubscription && (
+              {isDemo ? (
+                <p className="text-sm text-slate-500 md:max-w-xs">{t('subscription.demoNotice')}</p>
+              ) : subscription?.hasStripeSubscription && (
                 <button
                   onClick={handleManageBilling}
                   disabled={isManagingBilling}
@@ -683,7 +689,7 @@ const remainingAICredits = (includedAICredits ?? 0) - (currentAICredits ?? 0)
                   subscription != null &&
                   ((plan.maxEmployees !== null && subscription.employeeCount > plan.maxEmployees) ||
                     (plan.minEmployees !== null && subscription.employeeCount < plan.minEmployees))
-                const canSubscribe = !(plan.isFree || isCurrent || blockedByExistingSubscription || ineligibleByHeadcount)
+                const canSubscribe = !(isDemo || plan.isFree || isCurrent || blockedByExistingSubscription || ineligibleByHeadcount)
                 return (
                   <div
                     key={plan.id}
@@ -780,6 +786,7 @@ const remainingAICredits = (includedAICredits ?? 0) - (currentAICredits ?? 0)
                 <p className="text-sm text-slate-500 flex-1">{t('subscription.credits.packDescription')}</p>
                 <button
                   onClick={() => handleBuyCredits(pack.credits, pack.stripe_price_id)}
+                  disabled={isDemo}
                   className={buttonClass('secondary', 'md', 'w-full')}
                 >
                   {t('subscription.credits.buyButton', { count: pack.credits })}

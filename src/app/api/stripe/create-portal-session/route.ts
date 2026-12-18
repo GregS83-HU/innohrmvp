@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { requireCompanyAdmin } from "../../../../../lib/authz"
+import { isDemoCompany } from "../../../../../lib/demoCompany"
 import { stripe } from "../../../../../lib/stripe/client"
 
 export const runtime = "nodejs"
@@ -21,6 +22,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Company not found" }, { status: 500 })
     }
     const company_id = authCheck.companyId
+    if (await isDemoCompany(company_id)) {
+      return NextResponse.json({ error: "Billing is disabled in the demo" }, { status: 403 })
+    }
 
     console.log("create-portal-session company_id:", company_id, "return_url:", return_url)
 
