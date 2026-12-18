@@ -108,7 +108,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               className="w-full px-4 py-4 bg-green-50 hover:bg-green-100 border-2 border-green-200 rounded-lg transition-colors text-left"
             >
               <div className="font-semibold text-green-900">{t('loginModal.demoAccounts.manager')}</div>
-              <div className="text-sm text-green-700 mt-1">manager@hrinno.hu</div>
+              <div className="text-sm text-green-700 mt-1">demo@hrinno.hu</div>
             </button>
 
             <button

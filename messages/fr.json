@@ -1468,7 +1468,8 @@
           "needsPulse": "Besoin de Pulse",
           "pending": "En attente"
         },
-        "viewGoalsButton": "Voir les Objectifs"
+        "viewGoalsButton": "Voir les Objectifs",
+        "noGoals": "Aucun objectif pour l'instant"
       }
     },
     "redFlags": {

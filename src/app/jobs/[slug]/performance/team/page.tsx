@@ -53,6 +53,8 @@ export default function ManagerDashboard() {
   const companySlug = params.slug as string
 
   const [goals, setGoals] = useState<Goal[]>([])
+  // Every report, with or without goals, so members who haven't set a goal yet still appear.
+  const [team, setTeam] = useState<{ user_id: string; name: string }[]>([])
   const [loading, setLoading] = useState(true)
   const [weekStart, setWeekStart] = useState('')
   const [selectedView, setSelectedView] = useState<'overview' | 'red-flags' | 'pending'>('overview')
@@ -81,9 +83,8 @@ export default function ManagerDashboard() {
       })
       const data = await res.json()
       if (res.ok) {
-        const teamGoals = data.goals || []
-        console.log('Team goals fetched:', teamGoals.length)
-        setGoals(teamGoals)
+        setGoals(data.goals || [])
+        setTeam(data.team || [])
       } else {
         console.error('Error fetching team goals:', data.error)
       }
@@ -111,6 +112,20 @@ export default function ManagerDashboard() {
   // arrived counted every active goal as needing a pulse update.
   const employeeStats = useMemo(() => {
     const statsMap = new Map<string, EmployeeStats>()
+
+    team.forEach(member => {
+      statsMap.set(member.user_id, {
+        employee_id: member.user_id,
+        employee_name: member.name,
+        total_goals: 0,
+        active_goals: 0,
+        red_flags: 0,
+        yellow_flags: 0,
+        green_flags: 0,
+        needs_pulse: 0,
+        pending_approval: 0
+      })
+    })
 
     goals.forEach(goal => {
       if (!statsMap.has(goal.employee_id)) {
@@ -148,7 +163,7 @@ export default function ManagerDashboard() {
     })
 
     return Array.from(statsMap.values())
-  }, [goals, weekStart])
+  }, [goals, team, weekStart])
 
   const handleApproveGoal = async (goalId: string) => {
     if (!session?.user?.id || !session?.access_token) return
@@ -352,9 +367,12 @@ export default function ManagerDashboard() {
                             router.push(`/jobs/${companySlug}/performance/goals/${employeeGoals[0].id}`)
                           }
                         }}
-                        className="flex-1 bg-brand-500 text-white py-2 px-4 rounded-lg font-medium hover:bg-brand-600 transition-colors text-sm"
+                        disabled={employee.total_goals === 0}
+                        className="flex-1 bg-brand-500 text-white py-2 px-4 rounded-lg font-medium hover:bg-brand-600 transition-colors text-sm disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-default"
                       >
-                        {t('managerDashboard.overview.employeeCard.viewGoalsButton')}
+                        {employee.total_goals === 0
+                          ? t('managerDashboard.overview.employeeCard.noGoals')
+                          : t('managerDashboard.overview.employeeCard.viewGoalsButton')}
                       </button>
                     </div>
                   </div>
