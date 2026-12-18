@@ -29,7 +29,7 @@ export default function RootLayout({
           <ClientProvider>
             {/*}<DemoWarningBanner /> {*/}
             <Header />
-            <main style={{ padding: "2rem" }}>{children}</main>
+            <main className="p-4 sm:p-8">{children}</main>
             <Footer />
             <CookieConsent /> {/* ✅ Add here, after Footer */}
           </ClientProvider>

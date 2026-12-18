@@ -234,7 +234,12 @@ List ONLY completed features, based on what exists in the code.
 
 ## Mobile
 
-No native mobile app identified; the product is a responsive web application (Next.js).
+There is no native mobile app and no installable home-screen app yet; HRInno is a web application that adapts to phone screens in the browser.
+
+- Checked at iPhone size (375 px wide) on 2026-12-18: the daily employee screens (home, time clock, absences, my performance) and most manager and HR screens fit the phone width, and the header switches to a phone menu.
+- The screens that did not fit a phone were fixed the same day: Team performance, the HR wellbeing dashboard, company users, the recruitment board header and the medical certificate list (which now shows one card per certificate on phones). Form fields no longer make iPhones zoom in when tapped.
+- Still desktop-first on phones: the recruitment board is a wide board scrolled sideways one stage at a time; the absence calendar shows all 12 months stacked; main tools sit inside the phone menu rather than in a bottom tab bar; there is no "Add to home screen" app icon. A phone-first layout (bottom tab bar, slimmer header, installable home-screen app) is planned, not built.
+- Not yet checked on phones: the candidate application flow (public job page, applying, CV upload), the marketing site and signup, and real iPhone/Android devices.
 
 ## User & Role Management
 

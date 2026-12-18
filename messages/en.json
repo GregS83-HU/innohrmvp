@@ -748,6 +748,7 @@
     "header": {
       "title": "Recruitment Treatment",
       "subtitle": "Manage your candidates by dragging cards between steps. Hold Ctrl/Cmd + click to select multiple.",
+      "subtitleTouch": "Manage your candidates: press and hold a card, then drag it to another step.",
       "loading": "Loading board..."
     },
     "stats": {

@@ -237,20 +237,20 @@ export default function ManagerDashboard() {
       <div className="space-y-6">
         
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="bg-brand-100 rounded-lg p-3">
-                <Users className="w-8 h-8 text-brand-600" />
+        <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <div className="bg-brand-100 rounded-lg p-2 sm:p-3 shrink-0">
+                <Users className="w-6 h-6 sm:w-8 sm:h-8 text-brand-600" />
               </div>
-              <div>
-                <h1 className="text-3xl font-bold text-slate-800">{t('managerDashboard.header.title')}</h1>
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">{t('managerDashboard.header.title')}</h1>
                 <p className="text-slate-600">{t('managerDashboard.header.subtitle')}</p>
               </div>
             </div>
             <button
               onClick={() => router.push(`/jobs/${companySlug}/performance`)}
-              className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
+              className="self-start sm:self-auto text-brand-600 hover:text-brand-700 font-medium transition-colors"
             >
               {t('managerDashboard.header.myGoalsButton')}
             </button>
@@ -258,7 +258,7 @@ export default function ManagerDashboard() {
         </div>
 
         {/* View Selector */}
-        <div className="flex gap-2 bg-white rounded-xl shadow-sm p-2">
+        <div className="flex flex-col sm:flex-row gap-2 bg-white rounded-xl shadow-sm p-2">
           <button
             onClick={() => setSelectedView('overview')}
             className={`flex-1 py-2 px-4 rounded-lg font-medium transition-all ${

@@ -341,8 +341,82 @@ export default function MedicalCertificatesPage() {
           </div>
         </div>
 
+        {/* Phone: one card per certificate */}
+        <div className="md:hidden space-y-3">
+          {filteredCertificates.length === 0 ? (
+            <div className="bg-white rounded-xl shadow-sm px-4 py-12 text-center">
+              <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-slate-600 mb-2">{t('medicalCertificates.table.empty.title')}</h3>
+              <p className="text-slate-500">
+                {search ? t('medicalCertificates.table.empty.withSearch') : t('medicalCertificates.table.empty.withoutSearch')}
+              </p>
+            </div>
+          ) : (
+            filteredCertificates.map((cert) => (
+              <div
+                key={cert.id}
+                className={`bg-white rounded-xl shadow-sm border p-4 ${!cert.treated ? 'border-yellow-200' : 'border-slate-100'}`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-slate-800 truncate">{cert.employee_name}</p>
+                    <p className="text-sm text-slate-600 mt-1 flex items-center gap-1">
+                      <Calendar className="w-4 h-4 shrink-0" />
+                      {formatSimpleDate(cert.absence_start_date)} – {formatSimpleDate(cert.absence_end_date)}
+                    </p>
+                  </div>
+                  <label className="flex items-center gap-2 shrink-0 cursor-pointer min-h-11">
+                    <span className="text-sm text-slate-600">{t('medicalCertificates.table.headers.status')}</span>
+                    <input
+                      type="checkbox"
+                      checked={cert.treated}
+                      onChange={(e) => handleCheckboxChange(cert.id, e.target.checked)}
+                      className="sr-only"
+                    />
+                    <div className={`relative w-7 h-7 rounded border-2 flex items-center justify-center transition-all ${
+                      cert.treated ? 'bg-green-500 border-green-500' : 'bg-white border-slate-300'
+                    }`}>
+                      {cert.treated && (
+                        <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      )}
+                    </div>
+                  </label>
+                </div>
+
+                <dl className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                  <dt className="text-slate-500 flex items-center gap-1"><Upload className="w-4 h-4" />{t('medicalCertificates.table.headers.uploadDate')}</dt>
+                  <dd className="text-slate-700 text-right">{formatSimpleDate(cert.created_at)}</dd>
+                  <dt className="text-slate-500">{t('medicalCertificates.table.headers.treatmentDate')}</dt>
+                  <dd className={`text-right ${cert.treated ? 'text-green-700 font-medium' : 'text-slate-500'}`}>{formatDate(cert.treatment_date)}</dd>
+                </dl>
+
+                {cert.employee_comment && (
+                  <p className="mt-3 text-sm text-slate-700 bg-slate-50 rounded-lg p-3 whitespace-pre-wrap break-words">
+                    <MessageCircle className="w-4 h-4 inline mr-1 text-slate-400" />
+                    {cert.employee_comment}
+                  </p>
+                )}
+
+                {cert.certificate_file && (
+                  <button
+                    type="button"
+                    onClick={() => handleViewCertificate(cert.id)}
+                    disabled={viewingId === cert.id}
+                    className="mt-3 w-full inline-flex items-center justify-center gap-2 py-3 rounded-lg bg-brand-50 text-brand-700 font-medium disabled:opacity-50"
+                  >
+                    <Eye className="w-4 h-4" />
+                    {t('medicalCertificates.table.actions.view')}
+                  </button>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
         {/* Table Container */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div className="hidden md:block bg-white rounded-xl shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full" style={{ minWidth: '1100px' }}>
               <thead className="bg-slate-50 ">
