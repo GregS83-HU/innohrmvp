@@ -1,7 +1,7 @@
 // app/jobs/[slug]/performance/page.tsx
 'use client'
 
-import { useSession } from '@supabase/auth-helpers-react'
+import { useSessionContext } from '@supabase/auth-helpers-react'
 import { useRouter, useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { Plus, Target, TrendingUp, Calendar, AlertCircle, CheckCircle } from 'lucide-react'
@@ -35,7 +35,7 @@ interface Goal {
 export default function PerformanceDashboard() {
   const { t } = useLocale()
   const router = useRouter()
-  const session = useSession()
+  const { session, isLoading: sessionLoading } = useSessionContext()
   const params = useParams()
   const companySlug = params.slug as string
 
@@ -82,6 +82,9 @@ export default function PerformanceDashboard() {
   }, [session])
 
   useEffect(() => {
+    // Wait for the stored session to load: redirecting on the first
+    // render (session still null) bounced signed-in users away.
+    if (sessionLoading) return
     if (!session) {
       router.push(`/jobs/${companySlug}`)
       return
@@ -89,7 +92,7 @@ export default function PerformanceDashboard() {
 
     fetchGoals()
     fetchQuarterAndWeek()
-  }, [session, router, companySlug, fetchGoals])
+  }, [session, sessionLoading, router, companySlug, fetchGoals])
 
   const activeGoals = goals.filter(g => g.status === 'active')
   const draftGoals = goals.filter(g => g.status === 'draft')

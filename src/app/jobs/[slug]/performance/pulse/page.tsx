@@ -1,6 +1,6 @@
 'use client'
 
-import { useSession } from '@supabase/auth-helpers-react'
+import { useSessionContext } from '@supabase/auth-helpers-react'
 import { useRouter, useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { Calendar, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react'
@@ -32,7 +32,7 @@ interface PulseData {
 export default function WeeklyPulsePage() {
   const { t } = useLocale()
   const router = useRouter()
-  const session = useSession()
+  const { session, isLoading: sessionLoading } = useSessionContext()
   const params = useParams()
   const companySlug = params.slug as string
 
@@ -82,13 +82,16 @@ export default function WeeklyPulsePage() {
   }, [session])
 
   useEffect(() => {
+    // Wait for the stored session to load: redirecting on the first
+    // render (session still null) bounced signed-in users away.
+    if (sessionLoading) return
     if (!session) {
       router.push('/')
       return
     }
 
     fetchGoalsNeedingPulse(session.user.id)
-  }, [session, router, fetchGoalsNeedingPulse])
+  }, [session, sessionLoading, router, fetchGoalsNeedingPulse])
 
   const updatePulse = (goalId: string, field: keyof PulseData[string], value: string) => {
     setPulseData(prev => ({

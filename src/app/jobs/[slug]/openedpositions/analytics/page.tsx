@@ -6,7 +6,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieLabelRenderProps
 } from 'recharts';
 import { Users, TrendingUp, Award, Clock } from 'lucide-react';
-import { useSession, useSupabaseClient } from '@supabase/auth-helpers-react'
+import { useSessionContext, useSupabaseClient } from '@supabase/auth-helpers-react'
 import { useParams } from 'next/navigation';
 import { useLocale } from 'i18n/LocaleProvider';
 import { safeErrorInfo } from '../../../../../../lib/logSafe';
@@ -86,16 +86,20 @@ const PositionAnalytics: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all');
   const [error, setError] = useState<string | null>(null);
-  const session = useSession();
+  const { session, isLoading: sessionLoading } = useSessionContext();
   const supabase = useSupabaseClient()
   const params = useParams();
   const companySlug = params.slug as string;
   const moduleAccess = useModuleAccess(session?.user?.id);
 
+  // Load once the stored session is known: running on the first render
+  // (session still null) showed "not logged in" to signed-in users on a
+  // refresh or a direct link.
   useEffect(() => {
+    if (sessionLoading) return;
     loadPositions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sessionLoading, session?.user?.id]);
 
   useEffect(() => {
     if (selectedPosition) {

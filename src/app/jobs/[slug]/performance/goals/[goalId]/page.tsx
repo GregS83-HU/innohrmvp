@@ -1,7 +1,7 @@
 // app/jobs/[slug]/performance/goals/[goalId]/page.tsx
 'use client'
 
-import { useSession } from '@supabase/auth-helpers-react'
+import { useSessionContext } from '@supabase/auth-helpers-react'
 import { useRouter, useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Target, Calendar, TrendingUp, CheckCircle, AlertCircle, Trash2 } from 'lucide-react'
@@ -39,7 +39,7 @@ interface Update {
 export default function GoalDetailPage() {
   const { t } = useLocale()
   const router = useRouter()
-  const session = useSession()
+  const { session, isLoading: sessionLoading } = useSessionContext()
   const params = useParams()
   const companySlug = params.slug as string
   const goalId = params.goalId as string
@@ -86,13 +86,16 @@ export default function GoalDetailPage() {
   }, [session, goalId])
 
   useEffect(() => {
+    // Wait for the stored session to load: redirecting on the first
+    // render (session still null) bounced signed-in users away.
+    if (sessionLoading) return
     if (!session) {
       router.push('/')
       return
     }
 
     fetchGoalDetails()
-  }, [session, router, fetchGoalDetails])
+  }, [session, sessionLoading, router, fetchGoalDetails])
 
   const handleApprove = async () => {
     if (!session?.user?.id || !session?.access_token) {

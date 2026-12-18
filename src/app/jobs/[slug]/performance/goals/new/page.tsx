@@ -1,7 +1,7 @@
 // app/jobs/[slug]/performance/goals/new/page.tsx
 'use client'
 
-import { useSession } from '@supabase/auth-helpers-react'
+import { useSessionContext } from '@supabase/auth-helpers-react'
 import { useRouter, useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Target, ArrowLeft, CheckCircle, AlertCircle } from 'lucide-react'
@@ -10,7 +10,7 @@ import { useLocale } from 'i18n/LocaleProvider'
 export default function NewGoalPage() {
   const { t } = useLocale()
   const router = useRouter()
-  const session = useSession()
+  const { session, isLoading: sessionLoading } = useSessionContext()
   const params = useParams()
   const companySlug = params.slug as string
 
@@ -21,10 +21,13 @@ export default function NewGoalPage() {
   const [message, setMessage] = useState<{ text: string; type: 'error' | 'success' } | null>(null)
 
   useEffect(() => {
+    // Wait for the stored session to load: redirecting on the first
+    // render (session still null) bounced signed-in users away.
+    if (sessionLoading) return
     if (!session) {
       router.push('/')
     }
-  }, [session, router])
+  }, [session, sessionLoading, router])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

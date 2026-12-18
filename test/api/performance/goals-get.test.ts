@@ -37,16 +37,15 @@ async function loadRoute() {
       throw new Error(`unexpected table ${table}`);
     },
   };
-  vi.doMock('@supabase/ssr', () => ({ createServerClient: () => fakeSupabase }));
   vi.doMock('@supabase/supabase-js', () => ({
     createClient: () => ({
+      ...fakeSupabase,
       auth: {
         getUser: async (token: string) =>
           token === 'manager-token' ? { data: { user: { id: MANAGER_USER_ID } }, error: null } : { data: { user: null }, error: new Error('invalid') },
       },
     }),
   }));
-  vi.doMock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }) }));
   return import(ROUTE_PATH);
 }
 
