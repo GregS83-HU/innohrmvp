@@ -1844,7 +1844,8 @@
     "error": {
       "missingPositionId": "Hiányzik a pozíció azonosító.",
       "loadingError": "Hiba történt a statisztika betöltése közben.",
-      "loginRequired": "A statisztika megtekintéséhez jelentkezzen be a cég adminisztrátoraként vagy menedzsereként."
+      "loginRequired": "A statisztika megtekintéséhez jelentkezzen be a cég adminisztrátoraként vagy menedzsereként.",
+      "recruitersOnly": "A jelölteket csak a cég toborzói (adminisztrátorok és vezetők) láthatják."
     },
     "noCandidates": "Ehhez a pozícióhoz nincs jelentkező."
   },

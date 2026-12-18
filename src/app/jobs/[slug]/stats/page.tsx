@@ -5,6 +5,7 @@ import { getServerTranslation } from '../../../../i18n/server-translations'
 import { cookies } from 'next/headers'
 import { LOCALE_COOKIE, defaultLocale } from '../../../../i18n/config'
 import { safeErrorInfo } from '../../../../../lib/logSafe';
+import { requireRecruiterSession } from '../../../../../lib/authz';
 
 type Candidat = {
   candidat_firstname: string
@@ -52,6 +53,29 @@ export default async function StatsPage({
   }
 
   const supabase = createServerClient()
+
+  // Candidates (names, contact details, CVs) are for the company's recruiters
+  // only. Plain employees could open this page and see the whole pipeline.
+  const { data: positionCompany } = await supabase
+    .from('openedpositions')
+    .select('company_id')
+    .eq('id', Number(positionId))
+    .maybeSingle()
+  const access = await requireRecruiterSession(
+    supabase,
+    positionCompany?.company_id != null ? Number(positionCompany.company_id) : undefined
+  )
+  if (!access.authorized) {
+    const key = access.status === 401 ? 'statsPage.error.loginRequired' : 'statsPage.error.recruitersOnly'
+    return (
+      <div className="w-full max-w-7xl mx-auto px-4 py-8">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-6 text-center">
+          <p className="text-slate-700">{t(key)}</p>
+        </div>
+      </div>
+    )
+  }
+
   const { data, error } = await supabase
     .from('position_to_candidat')
     .select(`
@@ -107,8 +131,7 @@ export default async function StatsPage({
   .eq('id', Number(positionId))
   .single()
 
-console.log('positionData:', positionData)
-console.log('positionData fetch hadError:', !!positionError)
+if (positionError) console.error('Position name fetch failed:', safeErrorInfo(positionError))
 
   if (!data || data.length === 0) {
     return (
