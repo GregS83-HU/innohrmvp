@@ -14,7 +14,7 @@ export default function HomePage() {
 
   return (
     <main style={{ width: '100%', maxWidth: '1200px', margin: '0 auto', padding: '2rem' }}>
-      <div className="min-h-screen bg-gradient-to-br from-brand-50 to-indigo-100 -mx-8 -my-8 px-4">
+      <div className="min-h-screen bg-gradient-to-br from-brand-50 to-indigo-100 -mx-4 -my-4 sm:-mx-8 sm:-my-8 px-4">
 
         {/* Hero Section - leads with the free Job Assistant */}
         <div className="flex flex-col items-center justify-center pt-16 pb-8 px-4 w-full">

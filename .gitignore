@@ -49,3 +49,8 @@ test/data/
 
 # Claude Code local settings (machine-specific permissions, may contain local secrets)
 .claude/settings.local.json
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
